@@ -3,11 +3,10 @@
 *.sqlite3
 *.db
 *.csv
-!results/*.csv
 *.pdf
 bases-y-reglas.md
 data/
-results/genome/
+results/
 
 # Python
 __pycache__/
