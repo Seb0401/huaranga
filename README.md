@@ -43,7 +43,7 @@ en el plan.
 | Herramienta | Uso |
 |---|---|
 | Claude Code | Planificación inicial (`plan.md`), exploración de esquema |
-| OpenAI Codex | Investigación web, catálogo, documentación de datos y del reto, scripts de descarga y verificación |
+| OpenAI Codex | Investigación web, catálogo, documentación de datos y del reto, scripts de descarga y verificación, revisión del plan y auditoría de cobertura |
 
 ## Licencia
 

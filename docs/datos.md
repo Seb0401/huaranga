@@ -86,3 +86,58 @@ ORDER BY c.okr_level, c.parent_cord_id, c.recorded_order, c.cord_id;
 `QU0001 / KH0002` tiene 14 cuerdas de nivel 1, 16 de nivel 2 y una de nivel 3. En
 `QU0291 / KH0304`, la primera colgante vale 1 y la segunda tiene valor ausente. Ambos
 casos se comprueban con `python scripts/verificar_corpus.py`. [Guía de reconstrucción](https://hackatonquipu.com/recursos/guia-reconstruir-un-quipu.pdf) · [Primera consulta del reto](https://hackatonquipu.com/bases#recursos)
+
+## Cobertura de la búsqueda de Huaranga
+
+Esta consulta reproduce el filtro de [plan.md](../plan.md) para Medium. Una ventana tiene
+26 ordinales de nivel 1 consecutivos y únicos dentro de la ficha. Para el puntaje se
+usan los valores y colores de las posiciones 1–21 y 25–26. La consulta cuenta ventanas
+y quipus antes de aplicar cualquier medida de similitud.
+
+```sql
+WITH ordinales AS (
+    SELECT *, COUNT(*) OVER (
+        PARTITION BY quipu_id, record_index, recorded_order
+    ) AS repeticiones
+    FROM cord
+    WHERE okr_level = 1
+),
+ventanas AS (
+    SELECT quipu_id, recorded_order,
+           LEAD(recorded_order, 25) OVER orden AS ultimo,
+           SUM(recorded_order IS NULL OR repeticiones > 1)
+               OVER completa AS ordinales_invalidos,
+           SUM(valor_util) OVER cabeza + SUM(valor_util) OVER cola AS valores,
+           SUM(color_util) OVER cabeza + SUM(color_util) OVER cola AS colores
+    FROM (
+        SELECT *,
+               CASE WHEN value_status = 'available'
+                         AND typeof(total_value) IN ('integer', 'real')
+                         AND total_value > 0 THEN 1 ELSE 0 END AS valor_util,
+               CASE WHEN color_status = 'complete'
+                         AND NULLIF(TRIM(color_pattern), '') IS NOT NULL
+                    THEN 1 ELSE 0 END AS color_util
+        FROM ordinales
+    )
+    WINDOW orden AS (PARTITION BY quipu_id, record_index ORDER BY recorded_order, cord_id),
+           completa AS (orden ROWS BETWEEN CURRENT ROW AND 25 FOLLOWING),
+           cabeza AS (orden ROWS BETWEEN CURRENT ROW AND 20 FOLLOWING),
+           cola AS (orden ROWS BETWEEN 24 FOLLOWING AND 25 FOLLOWING)
+),
+elegibles AS (
+    SELECT * FROM ventanas
+    WHERE ultimo = recorded_order + 25 AND ordinales_invalidos = 0
+)
+SELECT '26 ordinales válidos' AS requisito, COUNT(*) AS ventanas, COUNT(DISTINCT quipu_id) AS qu
+FROM elegibles
+UNION ALL
+SELECT '23 valores positivos', COUNT(*), COUNT(DISTINCT quipu_id)
+FROM elegibles WHERE valores = 23
+UNION ALL
+SELECT '23 valores y 23 colores', COUNT(*), COUNT(DISTINCT quipu_id)
+FROM elegibles WHERE valores = 23 AND colores = 23;
+```
+
+La última fila devuelve 2.526 ventanas en 118 quipus. Solo las 23 posiciones puntuadas
+requieren valor y color completos. La consulta conserva las tres posiciones intermedias
+22–24 en la secuencia.
