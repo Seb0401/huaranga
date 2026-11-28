@@ -7,6 +7,7 @@
   <title>Huaranga · Quipus de Huánuco</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="../results/demo-data.js"></script>
+  <script defer src="../results/genome-demo-data.js"></script>
   <script defer src="demo.js"></script>
 </head>
 <body>
@@ -21,30 +22,77 @@
     <section class="hero" aria-labelledby="page-title">
       <div>
         <h1 id="page-title">Huánuco, cuerda por cuerda</h1>
-        <p class="intro">Cinco candidatos del corpus Open Quipu comparados con la reconstrucción de Huánuco.</p>
+        <p class="intro">Dos métodos sobre el mismo corpus. Explora qué cuerdas, grupos y reglas cambian los candidatos.</p>
       </div>
       <dl class="hero-stats" aria-label="Alcance del análisis">
-        <div><dt>Quipus evaluables</dt><dd id="total-quipus">—</dd></div>
-        <div><dt>Ventanas analizadas</dt><dd id="total-windows">—</dd></div>
-        <div><dt>Permutaciones</dt><dd id="total-permutations">—</dd></div>
+        <div><dt>Quipus del plan</dt><dd id="total-quipus">—</dd></div>
+        <div><dt>Ventanas del plan</dt><dd id="total-windows">—</dd></div>
+        <div><dt>Permutaciones globales</dt><dd id="total-permutations">—</dd></div>
       </dl>
     </section>
 
     <noscript><p class="notice">Activa JavaScript para usar la demo. Puedes consultar el <a href="../results/top5.md">ranking en Markdown</a>.</p></noscript>
-    <p id="data-error" class="notice" hidden>Faltan los resultados de la demo. Abre este archivo desde una copia completa del repositorio.</p>
+    <p id="data-error" class="notice" hidden>La demo requiere los resultados de ambos métodos sobre el mismo corpus. Abre este archivo desde una copia actualizada del repositorio.</p>
 
     <div class="workspace" id="workspace" hidden>
       <nav class="tabs" role="tablist" aria-label="Secciones de la demo">
-        <button type="button" role="tab" id="tab-explorar" aria-controls="panel-explorar" aria-selected="true">Explorar el top 5</button>
+        <button type="button" role="tab" id="tab-rankings" aria-controls="panel-rankings" aria-selected="true">Dos rankings</button>
+        <button type="button" role="tab" id="tab-explorar" aria-controls="panel-explorar" aria-selected="false" tabindex="-1">Explorar cuerdas</button>
         <button type="button" role="tab" id="tab-comparar" aria-controls="panel-comparar" aria-selected="false" tabindex="-1">Comparar 5.º y 6.º</button>
         <button type="button" role="tab" id="tab-permutaciones" aria-controls="panel-permutaciones" aria-selected="false" tabindex="-1">Ver permutaciones</button>
       </nav>
 
-      <section class="explorer" role="tabpanel" id="panel-explorar" aria-labelledby="tab-explorar">
+      <section role="tabpanel" id="panel-rankings" aria-labelledby="tab-rankings">
+        <div class="compare-lead ranking-overview">
+          <div>
+            <h2>Dos rankings, una referencia</h2>
+            <p class="muted">Los dos métodos usan la ficha de Huánuco y el mismo corpus Medium. Cada puntaje se interpreta dentro de su método.</p>
+          </div>
+          <div class="compare-delta"><strong id="top-overlap"></strong><span>Candidatos en ambos top 5</span></div>
+        </div>
+
+        <div class="rankings-grid">
+          <div class="method-rankings" id="method-rankings"></div>
+
+          <section class="surface cross-case" aria-labelledby="cross-title">
+            <div>
+              <p class="eyebrow" id="cross-origin"></p>
+              <h3 id="cross-title">La pieza en el otro método</h3>
+              <p id="cross-window" class="muted"></p>
+              <p id="cross-reading" aria-live="polite"></p>
+            </div>
+            <button type="button" class="secondary-button" id="cross-open">Explorar sus cuerdas</button>
+          </section>
+        </div>
+
+        <section class="surface method-rules" aria-labelledby="rules-title">
+          <h3 id="rules-title">Qué cambia entre los métodos</h3>
+          <div class="table-scroll">
+            <table id="method-table">
+              <caption id="eligibility-summary"></caption>
+              <thead><tr><th scope="col">Decisión</th><th scope="col">Firma del plan</th><th scope="col">Genome Engine · Alejo</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Ventana</th><td>26 colgantes consecutivas. Se exigen valores positivos y color completo en las 23 posiciones puntuadas.</td><td>Seis grupos registrados con valores. Cuatro grupos consecutivos y dos cierres vecinos de hasta tres cuerdas. Admite hasta tres grupos intermedios.</td></tr>
+                <tr><th scope="row">Puntaje</th><td id="plan-weights"></td><td id="genome-weights"></td></tr>
+                <tr><th scope="row">Selección</th><td>La mejor ventana por identificador QU.</td><td>El mejor alineamiento por familia documentada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="family-example" class="method-example"></p>
+        </section>
+      </section>
+
+      <section class="explorer" role="tabpanel" id="panel-explorar" aria-labelledby="tab-explorar" hidden>
         <aside class="ranking" aria-labelledby="ranking-title">
           <h2 id="ranking-title">Ranking</h2>
+          <label class="method-picker">Método
+            <select id="explore-method">
+              <option value="plan">Firma del plan</option>
+              <option value="genome">Genome Engine · Alejo</option>
+            </select>
+          </label>
           <ol id="ranking-list"></ol>
-          <p class="muted ranking-note">Cada pieza muestra su ventana de mayor similitud.</p>
+          <p class="muted ranking-note">Selecciona uno de los cinco candidatos o el sexto lugar de referencia.</p>
         </aside>
         <article class="surface explorer-card" aria-labelledby="record-title">
           <div class="record-header">
@@ -81,33 +129,61 @@
       </section>
 
       <section role="tabpanel" id="panel-comparar" aria-labelledby="tab-comparar" hidden>
-        <div class="compare-lead">
-          <div>
-            <h2>Qué decide el quinto puesto</h2>
-            <p id="compare-summary" class="muted"></p>
-          </div>
-          <div class="compare-delta">
-            <strong id="score-delta"></strong>
-            <span>Diferencia de puntaje</span>
-          </div>
-        </div>
-        <div class="contributions" id="contributions"></div>
-        <div class="surface align-tools">
-          <div class="inspect-header">
+        <label class="method-picker cut-picker">Método del corte
+          <select id="cut-method">
+            <option value="plan">Firma del plan</option>
+            <option value="genome">Genome Engine · Alejo</option>
+          </select>
+        </label>
+        <div id="plan-cut">
+          <div class="compare-lead">
             <div>
-              <h3>Misma posición, dos fichas</h3>
-              <p class="muted">Selecciona una cuerda para inspeccionar su posición equivalente.</p>
+              <h2>Qué decide el quinto puesto</h2>
+              <p id="compare-summary" class="muted"></p>
             </div>
-            <label class="position-picker">Posición <select id="compare-position"></select></label>
+            <div class="compare-delta">
+              <strong id="score-delta"></strong>
+              <span>Diferencia de puntaje</span>
+            </div>
           </div>
-          <div class="pair-grid" id="compare-cards"></div>
+          <div class="contributions" id="contributions"></div>
+          <div class="surface align-tools">
+            <div class="inspect-header">
+              <div>
+                <h3>Misma posición, dos fichas</h3>
+                <p class="muted">Selecciona una cuerda para inspeccionar su posición equivalente.</p>
+              </div>
+              <label class="position-picker">Posición <select id="compare-position"></select></label>
+            </div>
+            <div class="pair-grid" id="compare-cards"></div>
+          </div>
+          <section class="surface share-panel" aria-labelledby="share-title">
+            <h3 id="share-title">Proporciones por sección</h3>
+            <p class="muted" id="compare-cuts"></p>
+            <div class="table-scroll">
+              <table id="share-table"><caption>Aporte al total puntuado de cada quipu</caption><thead></thead><tbody></tbody></table>
+            </div>
+          </section>
         </div>
-        <section class="surface share-panel" aria-labelledby="share-title">
-          <h3 id="share-title">Proporciones por sección</h3>
-          <p class="muted" id="compare-cuts"></p>
-          <div class="table-scroll">
-            <table id="share-table"><caption>Aporte al total puntuado de cada quipu</caption><thead></thead><tbody></tbody></table>
+        <section id="genome-cut" hidden>
+          <div class="compare-lead">
+            <div>
+              <h3>El corte en Genome Engine</h3>
+              <p class="muted" id="genome-cut-people"></p>
+            </div>
+            <div class="compare-delta"><strong id="genome-score-delta"></strong><span>Diferencia de puntaje</span></div>
           </div>
+          <section class="surface share-panel" aria-labelledby="genome-cut-title">
+            <h3 id="genome-cut-title">Aporte de cada dimensión</h3>
+            <p class="muted" id="genome-cut-summary"></p>
+            <div class="table-scroll">
+              <table id="genome-cut-table"><caption>Diferencia ponderada del quinto menos el sexto</caption><thead></thead><tbody></tbody></table>
+            </div>
+            <div class="cut-links">
+              <button type="button" class="secondary-button" id="genome-cut-fifth">Inspeccionar el quinto</button>
+              <button type="button" class="secondary-button" id="genome-cut-sixth">Inspeccionar el sexto</button>
+            </div>
+          </section>
         </section>
       </section>
 
@@ -146,7 +222,7 @@
             </div>
           </article>
           <aside class="surface result-reading" aria-labelledby="reading-title">
-            <p class="eyebrow">Contraste global</p>
+            <p class="eyebrow">Contraste global · Firma del plan</p>
             <h3 id="reading-title">Resultados de la prueba</h3>
             <dl id="perm-stats"></dl>
             <p class="formula" id="p-formula"></p>
@@ -154,10 +230,16 @@
             <a class="text-link" href="../results/validacion.md">Informe de validación <span aria-hidden="true">↗</span></a>
           </aside>
         </div>
+        <section class="surface local-test" aria-labelledby="local-test-title">
+          <h3 id="local-test-title">La prueba de Genome Engine</h3>
+          <p class="muted" id="local-test-reading"></p>
+          <a class="text-link" href="../docs/genome/uso-del-corpus.md#comparación-con-huánuco">Método y resultados de Alejo <span aria-hidden="true">↗</span></a>
+        </section>
       </section>
 
       <footer>
-        <a href="../results/ranking.csv">Ranking completo</a>
+        <a href="../results/ranking.csv">Ranking de la firma del plan</a>
+        <a href="../docs/genome/uso-del-corpus.md">Informe de Genome Engine</a>
         <a href="../results/permutaciones.csv">Réplicas en CSV</a>
         <a href="../docs/uso-del-corpus.md">Uso del corpus</a>
         <a href="../README.md">Reproducción</a>

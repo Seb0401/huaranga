@@ -2,9 +2,15 @@
   "use strict";
 
   const data = window.huarangaData;
+  const genome = window.genomeDemoData;
   const byId = (id) => document.getElementById(id);
 
-  if (!data || data.candidates?.length !== 6 || !data.null?.scores.length) {
+  const complete = data?.candidates?.length === 6 && data.null?.scores.length &&
+    genome?.candidates?.length === 6;
+  const sameCorpus = complete && data.corpusSha256 && data.corpusSha256 === genome.corpusSha256;
+  const haveComparisons = sameCorpus && genome.cross && [...data.candidates, ...genome.candidates]
+    .every(({ qu }) => Object.hasOwn(genome.cross, qu));
+  if (!haveComparisons) {
     byId("data-error").hidden = false;
     return;
   }
@@ -14,6 +20,17 @@
   const scoreFormat = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 6, maximumFractionDigits: 6 });
   const pFormat = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 4 });
   const transition = { R: "Repite", C: "Cambia" };
+  const dimensionNames = {
+    proporciones: "Proporciones",
+    perfil_ordinal: "Perfil ordinal",
+    grupos: "Grupos",
+    repetición: "Repetición",
+    color: "Color",
+  };
+  const methods = {
+    plan: { label: "Firma del plan", candidates: data.candidates },
+    genome: { label: "Genome Engine · Alejo", candidates: genome.candidates },
+  };
   const [fifth, sixth] = data.candidates.slice(4);
   const windowSize = fifth.cords.length;
 
@@ -80,8 +97,14 @@
   function cordBoard(host, candidate, scale, onSelect, compact = false) {
     const board = element("div", undefined, "cord-board");
     const segments = element("div", undefined, "segments");
-    const bands = [...data.sections, { name: "—", start: 22, end: 24 }]
-      .sort((left, right) => left.start - right.start);
+    const count = candidate.cords.length;
+    board.style.setProperty("--cord-count", count);
+    const bands = [];
+    candidate.cords.forEach(({ section }, index) => {
+      const name = section || "—";
+      if (bands.at(-1)?.name === name) bands.at(-1).end = index + 1;
+      else bands.push({ name, start: index + 1, end: index + 1 });
+    });
     for (const { name, start, end } of bands) {
       const band = element("span", name, "segment " + tone(name === "—" ? null : name));
       band.style.gridColumn = `${start} / ${end + 1}`;
@@ -108,9 +131,9 @@
       button.addEventListener("keydown", (event) => {
         const destinations = {
           ArrowLeft: Math.max(0, index - 1),
-          ArrowRight: Math.min(windowSize - 1, index + 1),
+          ArrowRight: Math.min(count - 1, index + 1),
           Home: 0,
-          End: windowSize - 1,
+          End: count - 1,
         };
         if (Object.hasOwn(destinations, event.key)) {
           event.preventDefault();
@@ -139,7 +162,8 @@
     };
   }
 
-  function renderCord(container, cord) {
+  function renderCord(container, candidate, index) {
+    const cord = candidate.cords[index];
     const id = element("p", cord.id, "cord-id");
     const facts = element("dl", undefined, "inspect-grid");
     definitions(facts, [
@@ -148,75 +172,234 @@
       ["Aporte", cord.share === null ? "—" : percentage.format(cord.share)],
       ["Subsidiarias directas", integer.format(cord.children)],
     ]);
-    const comparison = cord.transition
-      ? `Color hacia la siguiente cuerda · ${transition[cord.transition]} en la ficha / ${transition[cord.modelTransition].toLowerCase()} en Huánuco.`
-      : "El par con la siguiente cuerda queda fuera del análisis cromático.";
+    let context = "El par con la siguiente cuerda queda fuera del análisis cromático.";
+    if (candidate.dimensions) context = "Genome Engine evalúa el color por grupo.";
+    if (cord.transition) {
+      context = "Color hacia la siguiente cuerda · " + transition[cord.transition] + " en la ficha.";
+      if (cord.modelTransition) {
+        context += " En Huánuco " + transition[cord.modelTransition].toLowerCase() + ".";
+      }
+    }
+    if (index === candidate.cords.length - 1) context = "Aquí termina la ventana evaluada.";
     const cut = cord.cut ? " Hay un corte de grupo después de esta cuerda." : "";
-    const context = cord.position === windowSize ? "Aquí termina la ventana evaluada." : comparison;
     container.replaceChildren(id, facts, element("p", context + cut, "muted cord-context"));
   }
 
+  function geometryScale(candidates) {
+    return Math.max(...candidates.flatMap((hit) => hit.cords.map((cord) => cord.share || 0)));
+  }
+
+  function ordinalRange(candidate) {
+    return `${candidate.cords[0].ordinal}–${candidate.cords.at(-1).ordinal}`;
+  }
+
+  function rankButton(candidate) {
+    const button = element("button");
+    button.type = "button";
+    const position = element("span", String(candidate.rank).padStart(2, "0"), "rank-position");
+    const title = element("span", candidate.qu, "rank-title");
+    title.append(element("small", candidate.kh, "rank-kh"));
+    button.append(position, title, element("span", scoreFormat.format(candidate.score), "rank-score"));
+    return button;
+  }
+
   function initExplorer() {
-    const candidates = data.candidates.slice(0, 5);
-    const scale = Math.max(...candidates.flatMap((hit) => hit.cords.map((cord) => cord.share || 0)));
-    const buttons = [];
+    const list = byId("ranking-list");
     const board = byId("explore-board");
     const previous = byId("cord-prev");
     const next = byId("cord-next");
+    const selector = byId("explore-method");
     let selected = 0;
-    let current = candidates[0];
+    let current;
     let updateBoard;
 
     function selectCord(index) {
       selected = index;
-      const cord = current.cords[index];
+      const count = current.cords.length;
       updateBoard(index, true);
-      byId("cord-position").textContent = `${cord.position} de ${windowSize}`;
+      byId("cord-position").textContent = `${index + 1} de ${count}`;
       previous.disabled = index === 0;
-      next.disabled = index === windowSize - 1;
-      renderCord(byId("explore-detail"), cord);
+      next.disabled = index === count - 1;
+      renderCord(byId("explore-detail"), current, index);
     }
 
-    function selectCandidate(index) {
-      current = candidates[index];
-      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-      byId("record-rank").textContent = `Puesto ${current.rank} de 5`;
-      byId("record-title").textContent = current.qu;
-      const first = current.cords[0].ordinal;
-      const last = current.cords.at(-1).ordinal;
-      byId("record-meta").textContent = `${current.kh} · ordinales ${first}–${last} · ${current.windows} ventanas evaluadas`;
-      definitions(byId("record-scores"), [
-        ["Puntaje", scoreFormat.format(current.score)],
-        ["Valores", percentage.format(current.numeric)],
-        ["Color", percentage.format(current.chromatic)],
-      ]);
-      byId("record-link").href = "../results/fichas.md#" + current.qu.toLowerCase();
-      updateBoard = cordBoard(board, current, scale, selectCord);
-      board.scrollLeft = 0;
-      selectCord(0);
-    }
+    function selectMethod(method, wantedRank = 1) {
+      const candidates = methods[method].candidates;
+      const scale = geometryScale(candidates);
+      selector.value = method;
+      const buttons = candidates.map(rankButton);
 
-    candidates.forEach((candidate, index) => {
-      const button = element("button");
-      button.type = "button";
-      const position = element("span", String(candidate.rank).padStart(2, "0"), "rank-position");
-      const title = element("span", candidate.qu, "rank-title");
-      title.append(element("small", candidate.kh, "rank-kh"));
-      button.append(position, title, element("span", scoreFormat.format(candidate.score), "rank-score"));
-      button.addEventListener("click", () => selectCandidate(index));
-      const item = element("li");
-      item.append(button);
-      byId("ranking-list").append(item);
-      buttons.push(button);
-    });
+      function show(candidate) {
+        current = candidate;
+        buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i + 1 === current.rank)));
+        byId("record-rank").textContent = `Puesto ${current.rank} · ${methods[method].label}`;
+        byId("record-title").textContent = current.qu;
+        byId("record-meta").textContent =
+          `${current.kh} · ordinales ${ordinalRange(current)} · ${current.windows} ventanas evaluadas`;
+        definitions(byId("record-scores"), [
+          ["Puntaje", scoreFormat.format(current.score)],
+          [method === "plan" ? "Valores" : "Proporciones", percentage.format(current.numeric)],
+          ["Color", percentage.format(current.chromatic)],
+        ]);
+        const link = byId("record-link");
+        if (method === "plan") {
+          link.href = "../results/fichas.md#" + current.qu.toLowerCase();
+          link.textContent = "Ver ficha completa ↗";
+        } else {
+          link.href = "../docs/genome/uso-del-corpus.md#las-cinco-piezas";
+          link.textContent = "Ver análisis de Genome Engine ↗";
+        }
+        updateBoard = cordBoard(board, current, scale, selectCord);
+        board.scrollLeft = 0;
+        selectCord(0);
+      }
+
+      list.replaceChildren(...buttons.map((button, index) => {
+        button.addEventListener("click", () => show(candidates[index]));
+        const item = element("li");
+        item.append(button);
+        return item;
+      }));
+      show(candidates[wantedRank - 1]);
+    }
     previous.addEventListener("click", () => selectCord(Math.max(0, selected - 1)));
-    next.addEventListener("click", () => selectCord(Math.min(windowSize - 1, selected + 1)));
-    selectCandidate(0);
+    next.addEventListener("click", () => selectCord(Math.min(current.cords.length - 1, selected + 1)));
+    selector.addEventListener("change", () => selectMethod(selector.value));
+    selectMethod("plan");
+    return (method, rank) => {
+      selectMethod(method, rank);
+      const tab = byId("tab-explorar");
+      tab.click();
+      tab.focus({ preventScroll: true });
+    };
+  }
+
+  function crossReading(method, candidate) {
+    const { plan, genome: grouped } = genome.cross[candidate.qu];
+    if (method === "plan") {
+      if (!grouped) return "Genome Engine no encontró un alineamiento válido de seis grupos registrados en esta pieza.";
+      if (grouped.representative !== candidate.qu) {
+        return `Genome Engine sí pudo evaluarla. Su familia quedó representada por ${grouped.representative}.`;
+      }
+      return `Genome Engine sí pudo evaluarla. Quedó ${grouped.rawRank}.ª entre fichas y ${grouped.familyRank}.ª tras elegir una pieza por familia.`;
+    }
+    if (plan.rank) {
+      return `La firma del plan también pudo evaluarla. Su mejor ventana abarca los ordinales ${plan.ordinals.join("–")} y quedó en el puesto ${plan.rank}.`;
+    }
+    if (plan.status === "menos_de_26_colgantes") {
+      return `La firma del plan exige 26 colgantes por ventana. La ficha más larga de esta pieza tiene ${plan.maxCords}.`;
+    }
+    if (plan.status === "faltan_valores_disponibles") {
+      return `La firma del plan encontró ${plan.consecutive} ventanas de 26 ordinales, todas con al menos un valor puntuable ausente o inválido.`;
+    }
+    if (plan.status === "faltan_colores_completos") {
+      return "Las ventanas con valores completos quedan fuera de la firma del plan por su cobertura cromática.";
+    }
+    return "La pieza queda fuera de la firma del plan al aplicar el requisito de 26 ordinales únicos y consecutivos.";
+  }
+
+  function initRankings(openExplorer) {
+    const planTop = new Set(data.candidates.slice(0, 5).map((candidate) => candidate.qu));
+    const overlap = genome.candidates.slice(0, 5).filter((candidate) => planTop.has(candidate.qu)).length;
+    byId("top-overlap").textContent = `${overlap} de 5`;
+    byId("eligibility-summary").textContent =
+      `La firma del plan evalúa ${data.evaluated} quipus. Genome Engine evalúa ${genome.eligibleRecords} fichas y retiene ${genome.families} familias. Comparten ${genome.sharedEligible} quipus evaluables.`;
+    byId("plan-weights").textContent =
+      `${percentage.format(data.weight)} proporciones de los seis componentes y ${percentage.format(1 - data.weight)} repeticiones y cambios de color.`;
+    byId("genome-weights").textContent = Object.entries(genome.weights)
+      .map(([key, weight]) => `${percentage.format(weight)} ${dimensionNames[key].toLowerCase()}`).join(" · ");
+    const grouped = genome.beforeFamilies
+      .map((row, index) => ({ ...row, rank: index + 1 }))
+      .filter((row) => row.qu !== row.representative);
+    if (grouped.length) {
+      const groupedByLeader = new Map();
+      for (const row of grouped) {
+        const entries = groupedByLeader.get(row.representative) || [];
+        entries.push(row);
+        groupedByLeader.set(row.representative, entries);
+      }
+      const examples = [...groupedByLeader.entries()].map(([leader, rows]) => {
+        const entries = rows.map((row) => `${row.qu} (${row.rank}.º)`).join(" y ");
+        return `Antes de agrupar, ${entries} estaban en el top 5. ${leader} representa a su familia.`;
+      });
+      byId("family-example").textContent = examples.join(" ");
+    }
+    byId("family-example").hidden = !grouped.length;
+
+    const entries = [];
+    for (const [key, method] of Object.entries(methods)) {
+      const card = element("article", undefined, "surface ranking method-ranking");
+      const list = element("ol");
+      card.append(element("h3", method.label), list);
+      method.candidates.slice(0, 5).forEach((candidate) => {
+        const button = rankButton(candidate);
+        const item = element("li");
+        item.append(button);
+        list.append(item);
+        const entry = { key, candidate, button };
+        entries.push(entry);
+        button.addEventListener("click", () => select(entry));
+      });
+      byId("method-rankings").append(card);
+    }
+    let active;
+
+    function select(entry) {
+      active = entry;
+      entries.forEach(({ button }) => button.setAttribute("aria-pressed", String(button === active.button)));
+      const { key, candidate } = entry;
+      byId("cross-origin").textContent = `Puesto ${candidate.rank} · ${methods[key].label}`;
+      byId("cross-title").textContent = `${candidate.qu} en ambos métodos`;
+      byId("cross-window").textContent = `${candidate.kh} · ordinales ${ordinalRange(candidate)} en este método`;
+      byId("cross-reading").textContent = crossReading(key, candidate);
+    }
+    byId("cross-open").addEventListener("click", () => openExplorer(active.key, active.candidate.rank));
+    select(entries[5]);
+  }
+
+  function initGenomeCut(openExplorer) {
+    const [left, right] = genome.candidates.slice(4);
+    byId("genome-cut-people").textContent = `${left.qu} (${left.kh}) y ${right.qu} (${right.kh})`;
+    byId("genome-score-delta").textContent = scoreFormat.format(left.score - right.score);
+
+    const table = byId("genome-cut-table");
+    const header = element("tr");
+    ["Dimensión", "Peso", left.qu, right.qu, "Diferencia ponderada"].forEach((label) => {
+      const cell = element("th", label);
+      cell.scope = "col";
+      header.append(cell);
+    });
+    table.tHead.append(header);
+    const contributions = Object.entries(genome.weights).map(([key, weight]) => {
+      const difference = weight * (left.dimensions[key] - right.dimensions[key]);
+      const row = element("tr");
+      const heading = element("th", dimensionNames[key]);
+      heading.scope = "row";
+      row.append(heading,
+        element("td", percentage.format(weight)),
+        element("td", percentage.format(left.dimensions[key])),
+        element("td", percentage.format(right.dimensions[key])),
+        element("td", (difference >= 0 ? "+" : "") + scoreFormat.format(difference)));
+      table.tBodies[0].append(row);
+      return { key, difference };
+    });
+    const largest = [...contributions].sort((a, b) => b.difference - a.difference)[0];
+    byId("genome-cut-summary").textContent =
+      `${left.qu} obtiene su mayor ventaja en ${dimensionNames[largest.key].toLowerCase()} (${scoreFormat.format(largest.difference)}).`;
+
+    byId("genome-cut-fifth").addEventListener("click", () => openExplorer("genome", 5));
+    byId("genome-cut-sixth").addEventListener("click", () => openExplorer("genome", 6));
+    const selector = byId("cut-method");
+    selector.addEventListener("change", () => {
+      const useGenome = selector.value === "genome";
+      byId("plan-cut").hidden = useGenome;
+      byId("genome-cut").hidden = !useGenome;
+    });
   }
 
   function initComparison() {
     const pair = [fifth, sixth];
-    const scale = Math.max(...pair.flatMap((hit) => hit.cords.map((cord) => cord.share || 0)));
+    const scale = geometryScale(pair);
     const weights = [data.weight, 1 - data.weight];
     const deltas = [
       weights[0] * (fifth.numeric - sixth.numeric),
@@ -255,7 +438,7 @@
       picker.value = String(index + 1);
       cards.forEach(({ details, update }, i) => {
         update(index, true);
-        renderCord(details, pair[i].cords[index]);
+        renderCord(details, pair[i], index);
       });
     }
 
@@ -371,8 +554,14 @@
   byId("total-windows").textContent = integer.format(data.windows);
   byId("total-permutations").textContent = integer.format(data.null.scores.length);
   initTabs();
-  initExplorer();
+  const openExplorer = initExplorer();
+  initRankings(openExplorer);
   initComparison();
+  initGenomeCut(openExplorer);
+  byId("local-test-reading").textContent =
+    "Genome Engine mezcla valores por ficha y conserva colores, grupos y faltantes. " +
+    `Tras ${integer.format(genome.permutations)} permutaciones por ficha y la corrección de Benjamini–Yekutieli, ` +
+    `${genome.significant} de ${genome.eligibleRecords} alineamientos quedan bajo el umbral de 0,05.`;
   initPermutations();
   byId("workspace").hidden = false;
 })();

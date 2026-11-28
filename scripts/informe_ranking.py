@@ -330,7 +330,7 @@ def write_validation(path, rankings, scores, seed, digests, window_count):
 
 
 
-def write_demo_data(path, weight, hits, coverage, by_record, signature, sections, pairs, scores):
+def write_demo_data(path, weight, hits, coverage, by_record, signature, sections, pairs, scores, corpus_sha):
     reference_total = signature.sums.sum()
     candidates = []
     for rank, hit in enumerate(hits[:6], 1):
@@ -351,6 +351,7 @@ def write_demo_data(path, weight, hits, coverage, by_record, signature, sections
         })
     payload = {
         "weight": weight,
+        "corpusSha256": corpus_sha,
         "evaluated": len(hits),
         "windows": sum(item.complete for item in coverage.values()),
         "sections": [
@@ -388,7 +389,8 @@ def write_report(output, local_path, rankings, coverage, by_record,
     window_count = format(sum(item.complete for item in coverage.values()), ",").replace(",", ".")
     p_value, excess = write_validation(output / "validacion.md", rankings, scores, seed, digests, window_count)
     write_demo_data(
-        output / "demo-data.js", weight, hits, coverage, by_record, signature, sections, pairs, scores
+        output / "demo-data.js", weight, hits, coverage, by_record, signature, sections, pairs, scores,
+        digests["quipus.sqlite"],
     )
     print(f"Valor p global {p_value:.4f} ({excess}/{len(scores)} réplicas alcanzaron el umbral).")
     print("Cobertura:", dict(Counter(item.outcome for item in coverage.values())))
