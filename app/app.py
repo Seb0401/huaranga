@@ -25,6 +25,7 @@ from huaranga.draw import record_svg, window_for  # noqa: E402
 from huaranga.load import ensure_db, load_records  # noqa: E402
 from huaranga.nulls import decoy_scores, empirical_p, null_scores  # noqa: E402
 from huaranga.protocol import MODELS, get_model  # noqa: E402
+from huaranga.run import _sha256  # noqa: E402
 from huaranga.sums import find_sum_relations, sum_depth  # noqa: E402
 
 st.set_page_config(page_title="Huaranga · Quipu de Huánuco", page_icon="🪢", layout="wide")
@@ -34,9 +35,10 @@ st.set_page_config(page_title="Huaranga · Quipu de Huánuco", page_icon="🪢",
 def records():
     for cand in (ROOT / "data" / "quipus.sqlite", ROOT / "quipus.sqlite"):
         if cand.exists():
-            return load_records(cand)
+            return load_records(cand), _sha256(cand)
     with st.spinner("Descargando la edición Medium desde github.com/open-quipu/quipus…"):
-        return load_records(ensure_db(ROOT / "data" / "quipus.sqlite"))
+        path = ensure_db(ROOT / "data" / "quipus.sqlite")
+        return load_records(path), _sha256(path)
 
 
 @st.cache_data
@@ -54,7 +56,7 @@ def svg(html: str):
     st.markdown(f'<div style="overflow-x:auto">{html}</div>', unsafe_allow_html=True)
 
 
-recs = records()
+recs, db_sha = records()
 by_key = {r.key: r for r in recs}
 
 st.sidebar.title("🪢 Huaranga")
@@ -65,6 +67,14 @@ df, detail, meta = ranking(model_name)
 if meta:
     st.sidebar.caption(f"Resultados: {meta.get('generated')} · {meta.get('perms')} perm. "
                        f"(refinado {meta.get('refine')}) · semilla {meta.get('seed')}")
+    if meta.get("db_sha256") == db_sha:
+        st.sidebar.success(f"Base verificada · sha256 {db_sha[:12]}…", icon="✅")
+    else:
+        st.sidebar.warning("La base cargada no coincide con la usada para los resultados "
+                           f"(esperado {meta.get('db_sha256', '')[:12]}…, cargado {db_sha[:12]}…). "
+                           "Vuelva a correr `python -m huaranga.run`.")
+st.sidebar.markdown("[Código](https://github.com/Seb0401/huaranga) · "
+                    "[Datos: Open Quipu](https://github.com/open-quipu/quipus)")
 
 tab_rank, tab_ficha, tab_modelo, tab_pesos, tab_val = st.tabs(
     ["Ranking", "Ficha de evidencia", "Modelo", "Pesos en vivo", "Validación"])

@@ -1,7 +1,7 @@
+# Dependencias de ejecución (Streamlit Cloud instala este archivo).
+# Desarrollo local: pip install -e ".[dev]"
 numpy>=1.26
 pandas>=2.0
-streamlit>=1.30
+streamlit>=1.40
 plotly>=5.0
 tabulate>=0.9
-pytest>=8
--e .

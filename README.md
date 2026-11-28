@@ -22,7 +22,7 @@ local, y probamos cada hallazgo contra un modelo nulo.
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate   ·   Linux/Mac: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e ".[dev]"        # en la nube basta requirements.txt
 
 # Datos: edición Medium de Open Quipu (no se redistribuye en este repo).
 # Si data/quipus.sqlite no existe, se descarga de github.com/open-quipu/quipus.
@@ -46,7 +46,7 @@ Los resultados son deterministas (semilla fija en `meta.json`, junto con el SHA-
 | `src/huaranga/run.py` | Pipeline: ranking, top 5, fichas |
 | `src/huaranga/validate.py` | Controles positivos, calibración, sensibilidad |
 | `src/huaranga/draw.py` | Dibujo SVG del quipu con el alineamiento |
-| `app/app.py` | Demo Streamlit |
+| `app/app.py` | Demo Streamlit (despliegue: [docs/despliegue.md](docs/despliegue.md)) |
 
 ## Declaración de uso de IA
 
