@@ -38,6 +38,26 @@ python -m huaranga.run --db data/quipus.sqlite
 
 Abre `results/genome/index.html` en el navegador. La tabla incluye el sexto puesto para explicar el corte del ranking. Cada ficha contiene una reconstrucción SVG, la distribución nula y enlaces a los identificadores de las cuerdas. `ranking.csv` conserva el orden antes de agrupar piezas relacionadas. `experimentos.json` registra la semilla, el SHA-256 de la base, los controles y las pruebas de sensibilidad.
 
+## Reproducir la firma del plan
+
+La búsqueda de la [sección 3 del plan](plan.md#3-firma-principal) compara ventanas
+fijas de 26 colgantes y pondera 80% valores y 20% color. La ejecución publicada usa
+NumPy 2.4.4, 999 permutaciones y la semilla 1549.
+
+```sh
+python -m pip install numpy==2.4.4
+python scripts/analizar_corpus.py
+```
+
+El comando genera el ranking, las fichas y el contraste en `results/`. Los valores y
+códigos de color originales de las cuerdas citadas se guardan en el archivo local
+`data/analisis/evidencia_local.csv`.
+
+- [Top 5 y comparación con el sexto](results/top5.md)
+- [Evidencia cuerda por cuerda](results/fichas.md)
+- [Validación y análisis de sensibilidad](results/validacion.md)
+- [Uso del corpus con la firma del plan](docs/uso-del-corpus.md)
+
 ## Documentación
 
 - [Resultados y uso del corpus en Genome Engine](docs/genome/uso-del-corpus.md)
@@ -52,7 +72,7 @@ Abre `results/genome/index.html` en el navegador. La tabla incluye el sexto pues
 | Herramienta | Uso |
 |---|---|
 | Claude Code | Planificación inicial (`plan.md`), exploración de esquema |
-| OpenAI Codex | Investigación, documentación del corpus y del reto, scripts de descarga y verificación, revisión del plan y auditoría de cobertura. En Genome Engine, alineamiento con Huánuco, validación estadística y predictiva, pruebas, SVG y demo local. |
+| OpenAI Codex | Investigación, documentación del corpus y del reto, scripts de descarga y verificación, revisión del plan y auditoría de cobertura. En la firma del plan, implementación del ranking, permutaciones, fichas y revisión de resultados. En Genome Engine, alineamiento con Huánuco, validación estadística y predictiva, pruebas, SVG y demo local. |
 
 ## Licencia
 
