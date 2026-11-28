@@ -88,9 +88,10 @@ Trabajar en ramas con PR a `main`. Documentar el uso de IA en README. El equipo 
 
 - [x] Corpus, ficha moderna y materiales descargados y comprobados.
 - [x] Licencia MIT del proyecto y declaración de IA para la preparación de datos.
-- [ ] Ranking de cinco quipus, sexto puesto y cobertura de exclusiones.
-- [ ] Resultado del contraste y análisis de sensibilidad.
-- [ ] Documento de uso del corpus, demo reproducible y declaración de IA del código final.
+- [x] Ranking de cinco quipus, sexto puesto y cobertura de exclusiones. [Resultados](results/top5.md)
+- [x] Resultado del contraste y análisis de sensibilidad. [Validación](results/validacion.md)
+- [x] Documento de uso del corpus, comando reproducible y declaración de IA del análisis. [Uso del corpus](docs/uso-del-corpus.md)
+- [x] Demo para el jurado. [Abrir demo local](demo/index.html)
 - [ ] Repositorio público, presentación, formulario y video si corresponde.
 
 Para el pitch, mostrar primero la referencia observada y el número de quipus evaluables. Recorrer una ficha y comparar el quinto y el sexto puesto. Cerrar con la distribución del contraste, la cobertura y los límites de inferencia. [Entregables oficiales](https://hackatonquipu.com/bases#seccion-11) · [Cronograma](https://hackatonquipu.com/bases#seccion-18)

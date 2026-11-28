@@ -12,7 +12,7 @@ Huaranga generó cinco candidatos que se pueden revisar cuerda por cuerda. El re
 | 4 | QU0160 · KH0164 | Ocucaje | 0,6496 |
 | 5 | QU0098 · KH0101 | Huacho | 0,6478 |
 
-El quinto puesto supera por 0,0023 al sexto, QU0153 · KH0157. La comparación por dimensión está en la demo. El resultado depende del peso de las proporciones. Al retirar esa dimensión, cambian los cinco integrantes del top. Ningún alineamiento supera la corrección de Benjamini–Yekutieli al 5 %. Las cinco piezas son candidatas para revisión arqueológica.
+El quinto puesto supera por 0,0023 al sexto, QU0153 · KH0157. La [demo conjunta](../../demo/index.html#comparar) muestra la comparación por dimensión. El resultado depende del peso de las proporciones. Al retirar esa dimensión, cambian los cinco integrantes del top. Ningún alineamiento supera la corrección de Benjamini–Yekutieli al 5 %. Las cinco piezas son candidatas para revisión arqueológica.
 
 ## Hallazgo aritmético
 
