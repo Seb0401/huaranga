@@ -1,11 +1,8 @@
 # Huaranga — Hackatón Global del Quipu 2026
 
-Huaranga busca quipus arqueológicos con estructuras compatibles con el modelo de Huánuco,
-una reconstrucción moderna basada en la visita de 1549. El proyecto propone justificar cada
-candidato con evidencia cuerda por cuerda y contrastar las coincidencias con controles.
+Huaranga compara con el corpus arqueológico los bloques de la reconstrucción de Huánuco, basada en la visita de 1549. El resultado principal es un **top 5 de piezas con evidencia cuerda por cuerda**. Genome Engine recupera operaciones aritméticas documentadas en Inkawasi y pone a prueba cuánto aporta el color al predecir valores iguales.
 
-- **Pregunta principal:** Nivel 2 (secundarias: 1 y 3)
-- **Plan del proyecto:** [plan.md](plan.md)
+La pregunta principal es el nivel 2. Las búsquedas visuales y las pruebas contra el azar cubren los niveles 1 y 3.
 
 ## Datos
 
@@ -13,8 +10,8 @@ candidato con evidencia cuerda por cuerda y contrastar las coincidencias con con
 subsidiarias. El conjunto local completo añade Small, Large, la ficha de Huánuco, las bases,
 la guía de reconstrucción y los archivos complementarios de OKR y KBCR.
 
-Los archivos se descargan desde sus fuentes a `data/`, que está excluida de Git.
-Consulta las [condiciones de uso del evento](https://hackatonquipu.com/bases#seccion-8).
+Los archivos de origen se guardan en `data/` y los resultados con cuerdas originales se generan
+en `results/genome/`. Ambos directorios están excluidos de Git. [Corpus Open Quipu](https://github.com/open-quipu/quipus) · [Condiciones de uso del evento](https://hackatonquipu.com/bases#seccion-8).
 
 ## Descargar y verificar
 
@@ -28,11 +25,23 @@ python scripts/verificar_corpus.py
 
 `python scripts/descargar_datos.py` descarga solo Medium y los materiales esenciales. La base
 principal queda en `data/quipus.sqlite` y la referencia moderna en `data/huanuco/quipus.sqlite`.
-Las consultas verifican la instalación y los ejemplos de la guía. El buscador está especificado
-en el plan.
+Las consultas verifican la instalación y los ejemplos de la guía.
+
+## Reproducir Genome Engine
+
+```powershell
+python -m pip install -e '.[dev]'
+$env:OPENBLAS_NUM_THREADS = '1'
+python -m pytest
+python -m huaranga.run --db data/quipus.sqlite
+```
+
+Abre `results/genome/index.html` en el navegador. La tabla incluye el sexto puesto para explicar el corte del ranking. Cada ficha contiene una reconstrucción SVG, la distribución nula y enlaces a los identificadores de las cuerdas. `ranking.csv` conserva el orden antes de agrupar piezas relacionadas. `experimentos.json` registra la semilla, el SHA-256 de la base, los controles y las pruebas de sensibilidad.
 
 ## Documentación
 
+- [Resultados y uso del corpus en Genome Engine](docs/genome/uso-del-corpus.md)
+- [Plan del proyecto](plan.md)
 - [Hackatón, entregables y evaluación](docs/hackaton.md)
 - [Catálogo de datos, esquema y consultas](docs/datos.md)
 - [Modelo de Huánuco, comparación y validación](docs/modelo-huanuco.md)
@@ -43,7 +52,7 @@ en el plan.
 | Herramienta | Uso |
 |---|---|
 | Claude Code | Planificación inicial (`plan.md`), exploración de esquema |
-| OpenAI Codex | Investigación web, catálogo, documentación de datos y del reto, scripts de descarga y verificación, revisión del plan y auditoría de cobertura |
+| OpenAI Codex | Investigación, documentación del corpus y del reto, scripts de descarga y verificación, revisión del plan y auditoría de cobertura. En Genome Engine, alineamiento con Huánuco, validación estadística y predictiva, pruebas, SVG y demo local. |
 
 ## Licencia
 
