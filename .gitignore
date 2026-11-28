@@ -3,7 +3,7 @@
 *.sqlite3
 *.db
 *.csv
-!results/*.csv
+!results/**/*.csv
 *.pdf
 bases-y-reglas.md
 data/
@@ -15,3 +15,5 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .env
+*.egg-info/
+.pytest_cache/
