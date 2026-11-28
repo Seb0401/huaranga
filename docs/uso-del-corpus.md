@@ -65,3 +65,22 @@ Con un peso de color de 40%, solo dos quipus del top 5 principal permanecen en l
 primeros cinco. Con un peso de color de 0%, permanecen cuatro. Esa sensibilidad y
 el resultado de las permutaciones justifican revisar los candidatos como hipótesis.
 [Detalle de la sensibilidad](../results/validacion.md#sensibilidad-al-peso-de-valores-y-color)
+
+## Por qué los rankings difieren
+
+La firma del plan y Genome Engine se calcularon con la misma edición de Medium.
+Comparten **20 quipus evaluables y 0 de sus primeros 5**. La firma puntúa 26
+colgantes consecutivas, con datos completos en las 23 posiciones de interés.
+Genome Engine alinea seis grupos físicos de longitudes variables y elige el mejor
+representante por familia. También da peso al perfil ordinal, al tamaño de los
+grupos y a las repeticiones. [Demo conjunta](../demo/index.html) · [Método y resultados de Alejo](genome/uso-del-corpus.md)
+
+- **QU0226** ganó con la firma del plan, en los ordinales 11–36. Genome Engine no halló un alineamiento válido de seis grupos para esa pieza.
+- **QU0488** encabezó Genome Engine con seis grupos de tres cuerdas entre los ordinales 37 y 54. La firma del plan le asignó el puesto 66 con la ventana 39–64.
+- **QU0164** quedó quinto en la firma del plan y 32.º en Genome Engine tras agrupar por familia. Ambas búsquedas lo pudieron puntuar.
+- **QU0499 y QU0489** quedaron segundo y quinto entre las fichas de Genome Engine antes de agrupar. Su archivo de Inkawasi quedó representado por QU0488.
+
+Las **999 permutaciones** de la firma del plan contrastan el quinto puesto global
+(`p = 0,179`). Genome Engine usa **4.999 permutaciones por ficha** y corrige
+los valores p por 46 alineamientos con Benjamini–Yekutieli. Ningún alineamiento
+pasó el umbral de 0,05 establecido en ese informe. [Prueba global](../results/validacion.md) · [Prueba por ficha](genome/uso-del-corpus.md#comparación-con-huánuco)
