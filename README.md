@@ -4,6 +4,13 @@ Huaranga compara con el corpus arqueológico los bloques de la reconstrucción d
 
 La pregunta principal es el nivel 2. Las búsquedas visuales y las pruebas contra el azar cubren los niveles 1 y 3.
 
+## Demo para el jurado
+
+Abre [demo/index.html](demo/index.html) en un navegador desde la copia clonada.
+La demo funciona sin servidor ni conexión y usa los resultados de la firma de ventanas
+fijas del plan. Explora las 26 posiciones de cada candidato, compara los puestos quinto y
+sexto y permite consultar cualquiera de las 999 réplicas.
+
 ## Datos
 
 **Medium** es la edición de trabajo. Incluye 52.706 cuerdas y vínculos entre cuerdas padre y
@@ -72,7 +79,7 @@ códigos de color originales de las cuerdas citadas se guardan en el archivo loc
 | Herramienta | Uso |
 |---|---|
 | Claude Code | Planificación inicial (`plan.md`), exploración de esquema |
-| OpenAI Codex | Investigación, documentación del corpus y del reto, scripts de descarga y verificación, revisión del plan y auditoría de cobertura. En la firma del plan, implementación del ranking, permutaciones, fichas y revisión de resultados. En Genome Engine, alineamiento con Huánuco, validación estadística y predictiva, pruebas, SVG y demo local. |
+| OpenAI Codex | Investigación, documentación del corpus y del reto, scripts de descarga y verificación, revisión del plan y auditoría de cobertura. En la firma del plan, implementación del ranking, permutaciones, fichas, demo para el jurado y revisión de resultados. En Genome Engine, alineamiento con Huánuco, validación estadística y predictiva, pruebas, SVG y demo local. |
 
 ## Licencia
 

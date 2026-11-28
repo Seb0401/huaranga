@@ -1,6 +1,7 @@
 """Escribe los resultados derivados y la evidencia local del análisis."""
 
 import csv
+import json
 from collections import Counter, defaultdict
 from itertools import pairwise
 
@@ -135,11 +136,35 @@ def descendants(hit):
     return children
 
 
-def write_evidence(path, local_path, hits, signature, sections, pairs):
+def describe_window(hit, signature, sections, pairs):
     section_at = {
         i: name for name, (start, stop) in zip(SECTION_NAMES, sections) for i in range(start, stop)
     }
     repeat_at = dict(zip(pairs, signature.repeats))
+    window = hit.window
+    total = sum(sums_of(hit, sections))
+    children = descendants(hit)
+    cuts = cuts_of(hit)
+    for i, cord in enumerate(window):
+        section = section_at.get(i)
+        transition, model_transition = None, None
+        if i in repeat_at:
+            transition = "R" if cord.color == window[i + 1].color else "C"
+            model_transition = "R" if repeat_at[i] else "C"
+        yield {
+            "position": i + 1,
+            "ordinal": cord.order,
+            "id": cord.id,
+            "section": section,
+            "share": cord.value / total if section else None,
+            "transition": transition,
+            "modelTransition": model_transition,
+            "cut": i + 1 in cuts,
+            "children": len(children[cord.id]),
+        }
+
+
+def write_evidence(path, local_path, hits, signature, sections, pairs):
     lines = [
         "# Fichas de evidencia",
         "",
@@ -201,15 +226,16 @@ def write_evidence(path, local_path, hits, signature, sections, pairs):
             "| Posición | Ordinal | Identificador de cuerda | Sección | Aporte | Color candidato / Huánuco | Corte tras cuerda | Hijas directas |",
             "| ---: | ---: | --- | --- | ---: | --- | --- | ---: |",
         ])
-        for i, cord in enumerate(window):
+        descriptions = describe_window(hit, signature, sections, pairs)
+        for i, (cord, detail) in enumerate(zip(window, descriptions)):
             chromatic = "—"
-            if i in repeat_at:
-                candidate_repeat = cord.color == window[i + 1].color
-                chromatic = f"{'R' if candidate_repeat else 'C'} / {'R' if repeat_at[i] else 'C'}"
+            if detail["transition"]:
+                chromatic = f"{detail['transition']} / {detail['modelTransition']}"
+            share = detail["share"]
             lines.append(
-                f"| {i + 1} | {cord.order} | `{cord.id}` | {section_at.get(i, '—')} "
-                f"| {f'{cord.value / total:.2%}' if i in section_at else '—'} | {chromatic} "
-                f"| {'Sí' if i + 1 in cuts else '—'} | {len(children[cord.id])} |"
+                f"| {detail['position']} | {detail['ordinal']} | `{detail['id']}` | {detail['section'] or '—'} "
+                f"| {f'{share:.2%}' if share is not None else '—'} | {chromatic} "
+                f"| {'Sí' if detail['cut'] else '—'} | {detail['children']} |"
             )
             linked = [cord]
             visited = set()
@@ -303,6 +329,41 @@ def write_validation(path, rankings, scores, seed, digests, window_count):
     return p_value, excess
 
 
+
+def write_demo_data(path, weight, hits, coverage, by_record, signature, sections, pairs, scores):
+    reference_total = signature.sums.sum()
+    candidates = []
+    for rank, hit in enumerate(hits[:6], 1):
+        record = hit.record
+        totals = sums_of(hit, sections)
+        total = sum(totals)
+        candidates.append({
+            "rank": rank,
+            "qu": record.qu,
+            "kh": record.kh,
+            "score": float(hit.score),
+            "numeric": float(hit.numeric),
+            "chromatic": float(hit.chromatic),
+            "windows": by_record[(record.qu, record.index)],
+            "modelCuts": ref_cuts_hit(hit, signature),
+            "shares": [amount / total for amount in totals],
+            "cords": list(describe_window(hit, signature, sections, pairs)),
+        })
+    payload = {
+        "weight": weight,
+        "evaluated": len(hits),
+        "windows": sum(item.complete for item in coverage.values()),
+        "sections": [
+            {"name": name, "start": start + 1, "end": stop, "reference": float(amount / reference_total)}
+            for name, (start, stop), amount in zip(SECTION_NAMES, sections, signature.sums)
+        ],
+        "candidates": candidates,
+        "null": {"tolerance": TIE_TOLERANCE, "scores": scores.tolist()},
+    }
+    content = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    path.write_text(f"window.huarangaData = {content};\n", encoding="utf-8", newline="\n")
+
+
 def write_report(output, local_path, rankings, coverage, by_record,
                  signature, sections, pairs, scores, seed, digests):
     output.mkdir(parents=True, exist_ok=True)
@@ -326,5 +387,8 @@ def write_report(output, local_path, rankings, coverage, by_record,
     write_evidence(output / "fichas.md", local_path, hits, signature, sections, pairs)
     window_count = format(sum(item.complete for item in coverage.values()), ",").replace(",", ".")
     p_value, excess = write_validation(output / "validacion.md", rankings, scores, seed, digests, window_count)
+    write_demo_data(
+        output / "demo-data.js", weight, hits, coverage, by_record, signature, sections, pairs, scores
+    )
     print(f"Valor p global {p_value:.4f} ({excess}/{len(scores)} réplicas alcanzaron el umbral).")
     print("Cobertura:", dict(Counter(item.outcome for item in coverage.values())))

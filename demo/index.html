@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demo de Huaranga para explorar el ranking de quipus y su contraste por permutación.">
+  <title>Huaranga · Quipus de Huánuco</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../results/demo-data.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Huaranga</div>
+      <p>Hackatón Global del Quipu 2026</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Huánuco, cuerda por cuerda</h1>
+        <p class="intro">Cinco candidatos del corpus Open Quipu comparados con la reconstrucción de Huánuco.</p>
+      </div>
+      <dl class="hero-stats" aria-label="Alcance del análisis">
+        <div><dt>Quipus evaluables</dt><dd id="total-quipus">—</dd></div>
+        <div><dt>Ventanas analizadas</dt><dd id="total-windows">—</dd></div>
+        <div><dt>Permutaciones</dt><dd id="total-permutations">—</dd></div>
+      </dl>
+    </section>
+
+    <noscript><p class="notice">Activa JavaScript para usar la demo. Puedes consultar el <a href="../results/top5.md">ranking en Markdown</a>.</p></noscript>
+    <p id="data-error" class="notice" hidden>Faltan los resultados de la demo. Abre este archivo desde una copia completa del repositorio.</p>
+
+    <div class="workspace" id="workspace" hidden>
+      <nav class="tabs" role="tablist" aria-label="Secciones de la demo">
+        <button type="button" role="tab" id="tab-explorar" aria-controls="panel-explorar" aria-selected="true">Explorar el top 5</button>
+        <button type="button" role="tab" id="tab-comparar" aria-controls="panel-comparar" aria-selected="false" tabindex="-1">Comparar 5.º y 6.º</button>
+        <button type="button" role="tab" id="tab-permutaciones" aria-controls="panel-permutaciones" aria-selected="false" tabindex="-1">Ver permutaciones</button>
+      </nav>
+
+      <section class="explorer" role="tabpanel" id="panel-explorar" aria-labelledby="tab-explorar">
+        <aside class="ranking" aria-labelledby="ranking-title">
+          <h2 id="ranking-title">Ranking</h2>
+          <ol id="ranking-list"></ol>
+          <p class="muted ranking-note">Cada pieza muestra su ventana de mayor similitud.</p>
+        </aside>
+        <article class="surface explorer-card" aria-labelledby="record-title">
+          <div class="record-header">
+            <div>
+              <p class="eyebrow" id="record-rank"></p>
+              <h2 id="record-title"></h2>
+              <p class="muted record-meta" id="record-meta"></p>
+            </div>
+            <dl class="scores" id="record-scores"></dl>
+          </div>
+          <div class="board-area">
+            <div id="explore-board" class="board-scroll"></div>
+            <div class="legend" aria-label="Leyenda de las cuerdas">
+              <span><i class="swatch state"></i>Tramo estatal</span>
+              <span><i class="swatch local"></i>Tramo local</span>
+              <span><i class="swatch omitted"></i>Fuera de la suma</span>
+              <span><i class="cut-key"></i>Corte de grupo</span>
+            </div>
+            <p class="muted board-hint">La altura representa el aporte al total puntuado. Selecciona una cuerda para inspeccionarla.</p>
+          </div>
+          <div class="inspect-block">
+            <div class="inspect-header">
+              <h3 id="explore-inspect-title">Cuerda seleccionada</h3>
+              <div class="stepper" aria-label="Navegar por las posiciones de la ventana">
+                <button type="button" id="cord-prev" aria-label="Cuerda anterior">‹</button>
+                <span id="cord-position"></span>
+                <button type="button" id="cord-next" aria-label="Cuerda siguiente">›</button>
+              </div>
+            </div>
+            <div id="explore-detail" aria-live="polite"></div>
+            <a id="record-link" class="text-link" href="../results/fichas.md">Ver ficha completa <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </section>
+
+      <section role="tabpanel" id="panel-comparar" aria-labelledby="tab-comparar" hidden>
+        <div class="compare-lead">
+          <div>
+            <h2>Qué decide el quinto puesto</h2>
+            <p id="compare-summary" class="muted"></p>
+          </div>
+          <div class="compare-delta">
+            <strong id="score-delta"></strong>
+            <span>Diferencia de puntaje</span>
+          </div>
+        </div>
+        <div class="contributions" id="contributions"></div>
+        <div class="surface align-tools">
+          <div class="inspect-header">
+            <div>
+              <h3>Misma posición, dos fichas</h3>
+              <p class="muted">Selecciona una cuerda para inspeccionar su posición equivalente.</p>
+            </div>
+            <label class="position-picker">Posición <select id="compare-position"></select></label>
+          </div>
+          <div class="pair-grid" id="compare-cards"></div>
+        </div>
+        <section class="surface share-panel" aria-labelledby="share-title">
+          <h3 id="share-title">Proporciones por sección</h3>
+          <p class="muted" id="compare-cuts"></p>
+          <div class="table-scroll">
+            <table id="share-table"><caption>Aporte al total puntuado de cada quipu</caption><thead></thead><tbody></tbody></table>
+          </div>
+        </section>
+      </section>
+
+      <section role="tabpanel" id="panel-permutaciones" aria-labelledby="tab-permutaciones" hidden>
+        <div class="permutation-lead">
+          <h2>¿Qué ocurre al cambiar el orden?</h2>
+          <p class="muted">En cada ficha se cambian de lugar las parejas de valor y color entre cuerdas con la misma disponibilidad. Se repite la búsqueda de ventanas y se guarda el puntaje del quinto quipu.</p>
+        </div>
+        <div class="simulation-grid">
+          <article class="surface chart-panel" aria-labelledby="chart-title">
+            <h3 id="chart-title">Quinto puntaje de cada réplica</h3>
+            <div class="legend chart-legend" aria-label="Leyenda del histograma">
+              <span><i class="swatch state"></i>Por debajo</span>
+              <span><i class="swatch local"></i>Iguala o supera</span>
+              <span><i class="observed-key"></i>Observado</span>
+              <span><i class="replica-key"></i>Réplica seleccionada</span>
+            </div>
+            <figure class="histogram" aria-label="Distribución de la quinta puntuación permutada">
+              <div class="chart-area">
+                <div id="chart-scale" aria-hidden="true"></div>
+                <div class="chart-body">
+                  <div class="chart-grid" aria-hidden="true"></div>
+                  <div class="chart-bars" id="chart-bars"></div>
+                  <div class="observed-marker" id="observed-marker" aria-hidden="true"></div>
+                  <div class="replica-marker" id="replica-marker" aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="chart-axis" id="chart-axis" aria-hidden="true"></div>
+              <figcaption>Puntaje del quinto puesto. La altura de cada barra indica cuántas réplicas caen en ese intervalo.</figcaption>
+            </figure>
+            <div class="replica-control">
+              <label for="replica-slider">Inspeccionar réplica <output id="replica-number" for="replica-slider"></output></label>
+              <input id="replica-slider" type="range" min="1" step="1">
+              <p class="replica-reading" id="replica-reading" aria-live="polite"></p>
+              <button type="button" class="secondary-button" id="replica-tail">Ver una que supera el umbral</button>
+            </div>
+          </article>
+          <aside class="surface result-reading" aria-labelledby="reading-title">
+            <p class="eyebrow">Contraste global</p>
+            <h3 id="reading-title">Resultados de la prueba</h3>
+            <dl id="perm-stats"></dl>
+            <p class="formula" id="p-formula"></p>
+            <p id="perm-interpretation"></p>
+            <a class="text-link" href="../results/validacion.md">Informe de validación <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
+      </section>
+
+      <footer>
+        <a href="../results/ranking.csv">Ranking completo</a>
+        <a href="../results/permutaciones.csv">Réplicas en CSV</a>
+        <a href="../docs/uso-del-corpus.md">Uso del corpus</a>
+        <a href="../README.md">Reproducción</a>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
