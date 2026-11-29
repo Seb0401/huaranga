@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Play, Plus, Shuffle, Trash2 } from "lucide-react";
+import { Beaker, CheckCircle2, Dna, EyeOff, Play, Plus, Shuffle, Sparkles, Trash2, XCircle } from "lucide-react";
+import { NullDensity, Gauge, KindBar } from "@/components/charts";
 import models from "@/lib/models.json";
 import { api, DEFAULT_WEIGHTS, type CustomResult } from "@/lib/api";
 import { AlignmentView } from "@/components/alignment-view";
 import { QuipuSvg } from "@/components/quipu";
-import { ErrorBox, NullHistogram, SectionTitle, Spinner, Stat, Verdict } from "@/components/ui";
+import { ErrorBox, SectionTitle, Spinner, Verdict } from "@/components/ui";
 
 type LabCord = { value: number | null; color: string; group: number };
 const MODEL = (models as Record<string, { cords: { value: number; color: string; block: string }[] }>).huanuco_canonico.cords;
@@ -17,11 +18,11 @@ function seeded(seed: number) {
 }
 const blockId = (b: string) => b.charCodeAt(0) - 64;
 
-const PRESETS: { id: string; label: string; desc: string; make: () => LabCord[] }[] = [
-  { id: "exacto", label: "Huánuco 1:1", desc: "Control positivo: el modelo tal cual.", make: () => MODEL.map((c) => ({ value: c.value, color: c.color, group: blockId(c.block) })) },
-  { id: "pachaca", label: "Huánuco ÷10", desc: "El mismo reparto registrado en pachacas (unidad de 100).", make: () => MODEL.map((c) => ({ value: Math.round(c.value / 10), color: c.color, group: blockId(c.block) })) },
+const PRESETS: { id: string; label: string; desc: string; expect: "pass" | "fail"; icon: React.ReactNode; make: () => LabCord[] }[] = [
+  { id: "exacto", expect: "pass", icon: <CheckCircle2 size={16} />, label: "Huánuco 1:1", desc: "Control positivo: el modelo tal cual.", make: () => MODEL.map((c) => ({ value: c.value, color: c.color, group: blockId(c.block) })) },
+  { id: "pachaca", expect: "pass", icon: <Dna size={16} />, label: "Huánuco ÷10", desc: "El mismo reparto registrado en pachacas (unidad de 100).", make: () => MODEL.map((c) => ({ value: Math.round(c.value / 10), color: c.color, group: blockId(c.block) })) },
   {
-    id: "ruido", label: "÷10 + ruido + vacíos", desc: "20 % de valores alterados y 15 % de cuerdas sin nudos.", make: () => {
+    id: "ruido", expect: "pass", icon: <Sparkles size={16} />, label: "÷10 + ruido + vacíos", desc: "20 % de valores alterados y 15 % de cuerdas sin nudos.", make: () => {
       const r = seeded(7);
       return MODEL.map((c) => {
         let v: number | null = Math.round(c.value / 10);
@@ -32,14 +33,14 @@ const PRESETS: { id: string; label: string; desc: string; make: () => LabCord[] 
     },
   },
   {
-    id: "incrustado", label: "Incrustado en ruido", desc: "Huánuco ÷10 escondido entre 20 cuerdas aleatorias a cada lado.", make: () => {
+    id: "incrustado", expect: "pass", icon: <EyeOff size={16} />, label: "Incrustado en ruido", desc: "Huánuco ÷10 escondido entre 20 cuerdas aleatorias a cada lado.", make: () => {
       const r = seeded(11);
       const noise = (n: number, g: number) => Array.from({ length: n }, () => ({ value: 1 + Math.floor(r() * 60), color: ["W", "AB", "MB", "KB", "LB"][Math.floor(r() * 5)], group: g }));
       return [...noise(20, 9), ...MODEL.map((c) => ({ value: Math.round(c.value / 10), color: c.color, group: blockId(c.block) })), ...noise(20, 10)];
     },
   },
   {
-    id: "barajado", label: "Huánuco barajado", desc: "Control negativo: mismos valores en otro orden.", make: () => {
+    id: "barajado", expect: "fail", icon: <Shuffle size={16} />, label: "Huánuco barajado", desc: "Control negativo: mismos valores en otro orden.", make: () => {
       const r = seeded(3);
       const vals = MODEL.map((c) => c.value);
       for (let i = vals.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [vals[i], vals[j]] = [vals[j], vals[i]]; }
@@ -65,7 +66,7 @@ export default function Laboratorio() {
 
   return (
     <div>
-      <SectionTitle kicker="Nivel 3 · controles en vivo" title="Laboratorio: escribe un quipu y ponlo a prueba">
+      <SectionTitle icon={<Beaker size={14} />} kicker="Nivel 3 · controles en vivo" title="Laboratorio: escribe un quipu y ponlo a prueba">
         Construye un registro cuerda por cuerda o parte de un control. El motor lo trata como una ficha más del corpus: lo alinea con Huánuco,
         elige la escala y lo enfrenta a los dos modelos nulos. Así comprobamos que detecta lo que debe y no inventa lo que no hay.
       </SectionTitle>
@@ -75,14 +76,18 @@ export default function Laboratorio() {
           <button key={p.id} onClick={() => { setPreset(p.id); setCords(p.make()); setRes(null); }}
             className="panel p-4 text-left transition hover:-translate-y-0.5"
             style={{ borderColor: preset === p.id ? "var(--cochinilla)" : undefined }}>
-            <div className="font-semibold">{p.label}</div>
+            <div className="flex items-center justify-between">
+              <span className="icon-badge !h-8 !w-8" style={{ ["--tone" as string]: p.expect === "pass" ? "var(--ch-exact)" : "var(--ch-mismatch)" }}>{p.icon}</span>
+              <span className="text-[10px] uppercase tracking-wider" style={{ color: p.expect === "pass" ? "var(--ch-exact)" : "var(--ch-mismatch)" }}>{p.expect === "pass" ? "debe detectarse" : "no debe pasar N2"}</span>
+            </div>
+            <div className="mt-2 font-semibold">{p.label}</div>
             <div className="mt-1 text-xs text-muted">{p.desc}</div>
           </button>
         ))}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[380px_1fr]">
-        <div className="panel p-4">
+        <div className="panel p-4 xl:sticky xl:top-24 xl:self-start">
           <div className="mb-2 flex items-center justify-between">
             <div className="text-sm font-semibold">{cords.length} colgantes</div>
             <div className="flex gap-2">
@@ -126,17 +131,29 @@ export default function Laboratorio() {
             </div>
           </div>
           {err && <ErrorBox error={err} />}
+          {!res && !loading && (
+            <div className="panel grid gap-4 p-6 md:grid-cols-3">
+              {[
+                { i: <Dna size={18} />, t: "1 · Elige o escribe", d: "Parte de un control o edita valores, colores y grupos. Un valor vacío es una cuerda sin nudos." },
+                { i: <Play size={18} />, t: "2 · Ejecuta", d: "El motor prueba 4 escalas, alinea con Huánuco y baraja tu quipu cientos de veces (N1) y el modelo (N2)." },
+                { i: <XCircle size={18} />, t: "3 · Interpreta", d: "Si la línea verde queda fuera de ambas nubes, el parecido no es casual y es específico del orden de Huánuco." },
+              ].map((x) => (
+                <div key={x.t}><span className="icon-badge">{x.i}</span><div className="mt-2 font-semibold">{x.t}</div><p className="mt-1 text-sm text-muted">{x.d}</p></div>
+              ))}
+            </div>
+          )}
           {res && !loading && (
             <>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Stat label="Puntaje (0–1)" value={res.norm.toFixed(3)} tone="var(--ocre)" />
-                <Stat label="Escala detectada" value={<span className="text-xl">{res.scale_label}</span>} />
-                <Stat label="Exactas" value={`${res.exact} / 23`} tone="var(--jade)" />
-                <Stat label="Pares iguales" value={res.pairs} />
+              <div className="panel grid gap-5 p-5 md:grid-cols-[auto_1fr]">
+                <div className="flex flex-col items-center"><Gauge value={res.norm} label="puntaje normalizado" /></div>
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-2 text-xs"><span className="chip">escala detectada: <strong className="text-ocre">{res.scale_label}</strong></span><span className="chip">{res.pairs} pares iguales</span></div>
+                  <KindBar counts={{ exact: res.exact, approx: res.approx, mismatch: res.mismatch, missing: res.missing }} total={23} />
+                  <Verdict pN1={res.p_n1} pN2={res.p_n2} />
+                </div>
               </div>
               <div className="panel p-4">
-                <NullHistogram n1={res.n1} n2={res.n2} observed={res.observed} pN1={res.p_n1} pN2={res.p_n2} />
-                <div className="mt-3"><Verdict pN1={res.p_n1} pN2={res.p_n2} /></div>
+                <NullDensity n1={res.n1} n2={res.n2} observed={res.observed} pN1={res.p_n1} pN2={res.p_n2} />
               </div>
               <AlignmentView a={res} model="huanuco_canonico" />
             </>

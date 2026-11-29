@@ -26,7 +26,7 @@ export type NullsResult = {
 };
 export type CustomResult = AlignResult & NullsResult;
 export type RerankRow = {
-  key: string; alias: string | null; provenance: string | null; tier: number; evidencia: string; base_rank: number;
+  kinds: (string | null)[]; key: string; alias: string | null; provenance: string | null; tier: number; evidencia: string; base_rank: number;
   base_norm: number; norm: number; scale_label: string; exact: number; pairs: number; p: number; p_decoy: number | null;
 };
 export type RerankResult = { candidates: RerankRow[]; top5: string[]; base_top5: string[]; jaccard: number };

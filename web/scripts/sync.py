@@ -78,6 +78,25 @@ def main() -> None:
         for name, m in MODELS.items()
     }
     (WEB / "lib" / "models.json").write_text(json.dumps(models, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Telar de evidencia: tipo de coincidencia por cuerda del modelo para los 12 primeros registros.
+    # Solo guarda la categoría (exacta/aprox./distinta/sin dato), no valores del corpus.
+    db = ROOT / "data" / "quipus.sqlite"
+    if db.exists():
+        from huaranga.motor.align import align
+        from huaranga.motor.load import load_records
+
+        recs = {r.key: r for r in load_records(db)}
+        model = MODELS["huanuco_canonico"]
+        telar = []
+        for row in [r for r in rows if r["evaluated"]][:12]:
+            a = align(model, recs[row["key"]])
+            kinds = [None] * len(model.cords)
+            for m in a.matches:
+                kinds[m.i] = m.kind
+            telar.append({"key": row["key"], "alias": row["alias"], "rank": row["rank"], "tier": row["tier"],
+                          "norm": round(a.norm, 4), "scale": a.scale_label, "kinds": kinds,
+                          "pairs": [bool(m.pair) for m in sorted(a.matches, key=lambda m: m.i)]})
+        (WEB / "lib" / "telar.json").write_text(json.dumps(telar, ensure_ascii=False), encoding="utf-8")
     (WEB / "content").mkdir(exist_ok=True)
     for name, src in DOCS.items():
         shutil.copyfile(src, WEB / "content" / name)

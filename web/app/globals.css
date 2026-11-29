@@ -34,6 +34,13 @@
   --tint-2: rgba(255, 255, 255, .08);
   --inset: rgba(0, 0, 0, .28);
   --cord-primary: #d9cbb0;
+  /* Paleta de datos validada (dataviz validate_palette, superficie #1a1520): orden fijo */
+  --ch-exact: #3fb58a;
+  --ch-approx: #bf9020;
+  --ch-mismatch: #de4560;
+  --ch-indigo: #7f8cff;
+  --ch-na: #4a4150;
+  --ch-grid: rgba(243, 234, 217, .08);
   color-scheme: dark;
 }
 
@@ -61,6 +68,12 @@
   --tint-2: rgba(60, 35, 20, .07);
   --inset: rgba(60, 35, 20, .05);
   --cord-primary: #7a5a3e;
+  --ch-exact: #12805a;
+  --ch-approx: #b97f10;
+  --ch-mismatch: #b8321f;
+  --ch-indigo: #3e4bc4;
+  --ch-na: #d9cfbf;
+  --ch-grid: rgba(60, 35, 20, .08);
   color-scheme: light;
 }
 
@@ -202,3 +215,33 @@ input[type="range"] { accent-color: var(--cochinilla); width: 100%; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--tint-2); border-radius: 10px; }
+
+/* Tooltip de gráficos */
+.tip {
+  position: absolute; pointer-events: none; z-index: 40; white-space: nowrap;
+  background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--fg);
+  border-radius: 10px; padding: .4rem .6rem; font-size: .75rem; box-shadow: var(--shadow);
+  transform: translate(-50%, calc(-100% - 10px));
+}
+.icon-badge {
+  display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 12px;
+  background: color-mix(in oklab, var(--tone, var(--ocre)) 16%, transparent);
+  color: var(--tone, var(--ocre)); border: 1px solid color-mix(in oklab, var(--tone, var(--ocre)) 30%, transparent);
+}
+.glow-card { position: relative; overflow: hidden; }
+.glow-card::before {
+  content: ""; position: absolute; inset: -40% -20% auto auto; width: 60%; height: 120%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--tone, var(--ocre)) 22%, transparent), transparent 65%);
+  pointer-events: none;
+}
+.stepped { /* greca escalonada andina */
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--cochinilla) 25%, transparent 25%) -5px 0/10px 10px,
+    linear-gradient(225deg, var(--ocre) 25%, transparent 25%) -5px 0/10px 10px;
+  opacity: .55;
+}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.grow { transform-origin: left; animation: grow .9s var(--ease) both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.fade { animation: fadein .5s ease both; }

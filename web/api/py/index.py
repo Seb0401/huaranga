@@ -228,7 +228,10 @@ def do_rerank(req: RerankIn):
         if rec is None:
             continue
         a = align(model, rec, w)
-        res.append({"key": r["key"], "alias": r["alias"], "provenance": r["provenance"],
+        kinds = [None] * len(model.cords)
+        for m in a.matches:
+            kinds[m.i] = m.kind
+        res.append({"kinds": kinds,"key": r["key"], "alias": r["alias"], "provenance": r["provenance"],
                     "tier": r["tier"], "evidencia": r["evidencia"], "base_rank": r["rank"],
                     "base_norm": r["norm"], "norm": a.norm, "scale_label": a.scale_label,
                     "exact": a.count("exact"), "pairs": a.pairs, "p": r["p"], "p_decoy": r["p_decoy"]})

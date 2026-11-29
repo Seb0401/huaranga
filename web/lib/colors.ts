@@ -15,7 +15,7 @@ export function cordColors(code: string | null | undefined): string[] {
 }
 
 export const KIND_COLOR: Record<string, string> = {
-  exact: "var(--jade)", approx: "var(--ocre)", mismatch: "var(--cochinilla)", missing: "var(--na)",
+  exact: "var(--ch-exact)", approx: "var(--ch-approx)", mismatch: "var(--ch-mismatch)", missing: "var(--na)",
 };
 export const KIND_LABEL: Record<string, string> = {
   exact: "Exacta", approx: "Aproximada", mismatch: "Distinta", missing: "Sin dato",

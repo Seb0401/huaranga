@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus, Shuffle, SlidersHorizontal, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import models from "@/lib/models.json";
+import { Telar, TelarLegend } from "@/components/charts";
 import { api, DEFAULT_WEIGHTS, type RerankResult, type Weights } from "@/lib/api";
 import { WeightsPanel } from "@/components/weights-panel";
 import { ErrorBox, SectionTitle, Spinner, Stat } from "@/components/ui";
 import { TIER_COLOR } from "@/lib/data";
 
 export default function Pesos() {
+  const router = useRouter();
+  const MODEL = (models as Record<string, { cords: { service: string; block: string; value: number }[] }>).huanuco_canonico.cords;
   const [w, setW] = useState<Weights>(DEFAULT_WEIGHTS);
   const [pMax, setPMax] = useState(0.01);
   const [res, setRes] = useState<RerankResult | null>(null);
@@ -29,7 +34,7 @@ export default function Pesos() {
 
   return (
     <div>
-      <SectionTitle kicker="Nivel 2 · sensibilidad del ranking" title="¿El top 5 depende de nuestras decisiones?">
+      <SectionTitle icon={<SlidersHorizontal size={14} />} kicker="Nivel 2 · sensibilidad del ranking" title="¿El top 5 depende de nuestras decisiones?">
         Mueve los pesos del alineamiento. El motor realinea en vivo a todos los candidatos (p N1 ≤ umbral) y los reordena conservando su nivel de
         evidencia. Si el top 5 se mantiene (Jaccard = 1), la selección no depende de una elección arbitraria de pesos.
       </SectionTitle>
@@ -50,7 +55,7 @@ export default function Pesos() {
       {res && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]" style={{ opacity: loading ? 0.6 : 1, transition: "opacity .2s" }}>
           <div className="space-y-3">
-            <Stat label="Estabilidad del top 5 (Jaccard)" value={res.jaccard.toFixed(2)} tone={res.jaccard === 1 ? "var(--jade)" : "var(--ocre)"}
+            <Stat icon={<Shuffle size={15} />} label="Estabilidad del top 5 (Jaccard)" value={res.jaccard.toFixed(2)} tone={res.jaccard === 1 ? "var(--jade)" : "var(--ocre)"}
               hint={res.jaccard === 1 ? "mismo conjunto que el publicado" : "el conjunto cambió frente al publicado"} />
             <Stat label="Candidatos realineados" value={res.candidates.length} />
             {fifth && sixth && (
@@ -75,6 +80,15 @@ export default function Pesos() {
               </div>
             )}
           </div>
+          <div className="min-w-0 space-y-6">
+          <div className="panel p-5">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              <div className="flex items-center gap-2 font-semibold"><Sparkles size={16} className="text-ocre" /> Telar en vivo · los 12 primeros con estos pesos</div>
+              <TelarLegend />
+            </div>
+            <Telar rows={res.candidates.slice(0, 12).map((c, i) => ({ key: c.key, alias: c.alias, rank: i + 1, norm: c.norm, kinds: c.kinds }))} model={MODEL}
+              highlight={res.base_top5} onPick={(k) => router.push(`/ficha?key=${encodeURIComponent(k)}`)} />
+          </div>
           <div className="panel p-4">
             <div className="max-h-[640px] overflow-auto rounded-xl border border-line">
               <table className="table">
@@ -88,7 +102,7 @@ export default function Pesos() {
                       <tr key={c.key} style={{ background: inTop ? "color-mix(in oklab, var(--jade) 9%, transparent)" : undefined }}>
                         <td className="mono font-semibold">{i + 1}</td>
                         <td>{d > 0 ? <span className="inline-flex items-center text-jade"><ArrowUp size={14} />{d}</span> : d < 0 ? <span className="inline-flex items-center text-cochinilla"><ArrowDown size={14} />{-d}</span> : <Minus size={14} className="text-faint" />}</td>
-                        <td><Link className="mono hover:underline" style={{ color: "var(--indigo)" }} href={`/ficha?key=${encodeURIComponent(c.key)}`}>{c.key}</Link>{res.base_top5.includes(c.key) && <span className="chip ml-2">top 5 publicado</span>}</td>
+                        <td><Link className="mono hover:underline" style={{ color: "var(--indigo)" }} href={`/ficha?key=${encodeURIComponent(c.key)}`}>{c.key}</Link>{res.base_top5.includes(c.key) && <span className="ml-1.5 text-xs" style={{ color: "var(--ch-exact)" }} title="En el top 5 publicado">★</span>}</td>
                         <td>{c.alias ?? "—"}<div className="text-xs text-faint">{c.provenance}</div></td>
                         <td><span className="chip" style={{ color: TIER_COLOR[c.tier], borderColor: TIER_COLOR[c.tier] }}>{c.tier}</span></td>
                         <td className="mono text-ocre">{c.norm.toFixed(3)}</td>
@@ -103,6 +117,7 @@ export default function Pesos() {
               </table>
             </div>
             <p className="mt-2 text-xs text-faint">Los valores p y el nivel de evidencia son los publicados con los pesos por defecto; aquí solo se recalcula el puntaje y el orden.</p>
+          </div>
           </div>
         </div>
       )}

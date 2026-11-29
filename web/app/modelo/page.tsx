@@ -4,6 +4,7 @@ import { useState } from "react";
 import models from "@/lib/models.json";
 import { HeroQuipu } from "@/components/hero-quipu";
 import { SectionTitle } from "@/components/ui";
+import { BookOpen } from "lucide-react";
 import { BLOCK_COLOR } from "@/lib/colors";
 import type { ModelInfo } from "@/lib/api";
 
@@ -24,7 +25,7 @@ export default function Modelo() {
   });
   return (
     <div>
-      <SectionTitle kicker="Modelo etnohistórico de referencia · A. Rojas" title="El Quipu de Huánuco como quipu consulta">
+      <SectionTitle icon={<BookOpen size={14} />} kicker="Modelo etnohistórico de referencia · A. Rojas" title="El Quipu de Huánuco como quipu consulta">
         La visita de Huánuco (1549) declara un reparto de 4 huarangas (4.000 tributarios) entre servicios estatales y locales.
         Transcribimos la reconstrucción en 23 colgantes y la usamos como consulta: buscamos su <em>forma</em> (proporciones, pares iguales,
         bloques de color y límites de grupo), no sus números exactos.

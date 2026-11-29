@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function Stat({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: string }) {
+export function Stat({ label, value, hint, tone, icon }: { label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: string; icon?: React.ReactNode }) {
   return (
-    <div className="panel-flat p-4">
-      <div className="text-xs uppercase tracking-wider text-muted">{label}</div>
+    <div className="panel-flat glow-card p-4" style={{ ["--tone" as string]: tone ?? "var(--ocre)" }}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="text-[11px] uppercase tracking-wider text-muted">{label}</div>
+        {icon && <span className="icon-badge !h-8 !w-8">{icon}</span>}
+      </div>
       <div className="display mt-1 text-3xl font-semibold" style={{ color: tone }}>{value}</div>
       {hint && <div className="mt-1 text-xs text-faint">{hint}</div>}
     </div>
@@ -129,10 +132,10 @@ export function Slider({ label, value, min, max, step, onChange, hint }: {
   );
 }
 
-export function SectionTitle({ kicker, title, children }: { kicker: string; title: React.ReactNode; children?: React.ReactNode }) {
+export function SectionTitle({ kicker, title, children, icon }: { kicker: string; title: React.ReactNode; children?: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <header className="mb-6 rise">
-      <div className="kicker">{kicker}</div>
+      <div className="flex items-center gap-2">{icon && <span className="icon-badge !h-7 !w-7">{icon}</span>}<span className="kicker">{kicker}</span></div>
       <h1 className="display mt-2 text-3xl font-semibold sm:text-4xl">{title}</h1>
       {children && <p className="mt-3 max-w-3xl text-muted">{children}</p>}
     </header>

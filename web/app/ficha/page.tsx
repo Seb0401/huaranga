@@ -2,12 +2,13 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Dices, ExternalLink, Play } from "lucide-react";
+import { Calculator, Dices, ExternalLink, Link2, MapPin, Play, Ruler, ScanSearch, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { api, DEFAULT_WEIGHTS, type AlignResult, type NullsResult, type Weights } from "@/lib/api";
 import { EVALUATED, ROWS, TIER_COLOR, TIER_LABEL } from "@/lib/data";
 import { AlignmentView } from "@/components/alignment-view";
 import { WeightsPanel } from "@/components/weights-panel";
-import { ErrorBox, NullHistogram, SectionTitle, Spinner, Stat, Verdict } from "@/components/ui";
+import { ErrorBox, SectionTitle, Spinner, Stat, Verdict } from "@/components/ui";
+import { Gauge, KindBar, NullDensity, PMeter } from "@/components/charts";
 
 function FichaInner() {
   const params = useSearchParams();
@@ -40,7 +41,7 @@ function FichaInner() {
 
   return (
     <div>
-      <SectionTitle kicker="Nivel 1 · buscador visual en vivo" title="Ficha de evidencia">
+      <SectionTitle icon={<ScanSearch size={14} />} kicker="Nivel 1 · buscador visual en vivo" title="Ficha de evidencia">
         El motor alinea el registro elegido con el modelo en este momento. Cambia el registro, el modelo o los pesos y observa qué cuerdas
         coinciden, cuáles no y qué datos faltan.
       </SectionTitle>
@@ -70,12 +71,26 @@ function FichaInner() {
         <div className="min-w-0 space-y-6">
           {a ? (
             <>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-                <Stat label="Puntaje (0–1)" value={a.norm.toFixed(3)} tone="var(--ocre)" />
-                <Stat label="Escala" value={<span className="text-xl">{a.scale_label}</span>} />
-                <Stat label="Exactas / aprox." value={`${a.exact} / ${a.approx}`} tone="var(--jade)" />
-                <Stat label="Pares iguales" value={a.pairs} />
-                <Stat label="Sin dato" value={a.missing} hint="vacío ≠ cero" />
+              <div className="panel grid gap-5 p-5 md:grid-cols-[auto_1fr_1fr]">
+                <div className="flex flex-col items-center justify-center">
+                  <Gauge value={a.norm} label="puntaje normalizado" />
+                  <div className="text-[11px] text-faint">1,0 = reproduce el modelo completo</div>
+                </div>
+                <div className="space-y-3">
+                  <div className="text-[11px] uppercase tracking-wider text-muted">Cómo se reprodujeron las 23 cuerdas</div>
+                  <KindBar counts={{ exact: a.exact, approx: a.approx, mismatch: a.mismatch, missing: a.missing }} total={23} />
+                  <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                    <span className="chip"><Ruler size={12} /> escala {a.scale_label}</span>
+                    <span className="chip"><Link2 size={12} /> {a.pairs} pares iguales</span>
+                    <span className="chip">bloques {a.blocks.join(" · ") || "—"}</span>
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  <div className="text-[11px] uppercase tracking-wider text-muted">Pruebas contra el azar (publicadas)</div>
+                  <PMeter label="p N1 · valores barajados" p={row?.p ?? null} alpha={0.01} />
+                  <PMeter label="p N2 · modelos señuelo" p={row?.p_decoy ?? null} alpha={0.05} />
+                  <div className="text-[11px] text-faint">Escala logarítmica · la marca vertical es el umbral α</div>
+                </div>
               </div>
               <div style={{ opacity: loading ? 0.5 : 1, transition: "opacity .2s" }}><AlignmentView a={a} model={model} /></div>
             </>
@@ -84,7 +99,7 @@ function FichaInner() {
           <div className="panel p-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="kicker">Nivel 3 · ¿podría ser casualidad?</div>
+                <div className="kicker flex items-center gap-2"><ShieldCheck size={14} /> Nivel 3 · ¿podría ser casualidad?</div>
                 <h3 className="display mt-1 text-xl font-semibold">Dos modelos nulos, calculados ahora</h3>
                 <p className="mt-1 max-w-2xl text-sm text-muted">
                   <strong className="text-fg">N1</strong>: barajamos los valores del propio quipu. <strong className="text-fg">N2</strong>: barajamos las rachas del modelo
@@ -108,7 +123,7 @@ function FichaInner() {
               {nLoading && <Spinner label={`Barajando ${perms} veces cada modelo nulo…`} />}
               {nulls && !nLoading && (
                 <div className="space-y-3">
-                  <NullHistogram n1={nulls.n1} n2={nulls.n2} observed={nulls.observed} pN1={nulls.p_n1} pN2={nulls.p_n2} />
+                  <NullDensity n1={nulls.n1} n2={nulls.n2} observed={nulls.observed} pN1={nulls.p_n1} pN2={nulls.p_n2} />
                   <Verdict pN1={nulls.p_n1} pN2={nulls.p_n2} />
                   {row?.p != null && (
                     <p className="text-xs text-faint">Resultado publicado (pesos por defecto): p N1 = {row.p.toFixed(4)} · p N2 = {row.p_decoy?.toFixed(4) ?? "—"}.
@@ -120,22 +135,32 @@ function FichaInner() {
             </div>
           </div>
 
-          {a?.sums && (
-            <div className="panel p-5">
-              <h3 className="display text-lg font-semibold">Contabilidad explícita</h3>
-              <p className="text-sm text-muted">{a.sums.count} relaciones de suma entre cuerdas · profundidad {a.sums.depth}</p>
-              {a.sums.examples.length > 0 && <pre className="mono mt-2 overflow-x-auto rounded-xl p-3 text-xs" style={{ background: "var(--inset)" }}>{a.sums.examples.join("\n")}</pre>}
-            </div>
-          )}
         </div>
 
         <aside className="space-y-4">
-          <div className="panel sticky top-24 p-5">
-            <div className="kicker">Pesos del alineamiento</div>
+          <div className="panel p-5">
+            <div className="kicker flex items-center gap-2"><SlidersHorizontal size={14} /> Pesos del alineamiento</div>
             <p className="mb-3 mt-1 text-xs text-faint">Cada cambio vuelve a ejecutar el motor.</p>
             <WeightsPanel w={w} onChange={setW} compact />
             {loading && <div className="mt-3"><Spinner label="Realineando…" /></div>}
           </div>
+          {a?.sums && (
+            <div className="panel p-5">
+              <h3 className="flex items-center gap-2 font-semibold"><Calculator size={16} className="text-ocre" /> Contabilidad explícita</h3>
+              <p className="text-sm text-muted">{a.sums.count} relaciones de suma entre cuerdas · profundidad {a.sums.depth}</p>
+              {a.sums.examples.length > 0 && <pre className="mono mt-2 overflow-x-auto rounded-xl p-3 text-xs" style={{ background: "var(--inset)" }}>{a.sums.examples.join("\n")}</pre>}
+            </div>
+          )}
+          {row && (
+            <div className="panel p-5 text-sm">
+              <h3 className="flex items-center gap-2 font-semibold"><MapPin size={16} className="text-ocre" /> Ficha del registro</h3>
+              <dl className="mt-3 space-y-2">
+                {[["Museo", row.museum], ["Procedencia", row.provenance], ["Colgantes", String(row.n_pendants)], ["Sin dato", String(row.n_missing)], ["Puesto publicado", `#${row.rank}`]].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-3"><dt className="text-muted">{k}</dt><dd className="text-right">{v ?? "—"}</dd></div>
+                ))}
+              </dl>
+            </div>
+          )}
         </aside>
       </div>
     </div>
