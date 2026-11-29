@@ -4,6 +4,32 @@ Huaranga compara con el corpus arqueológico los bloques de la reconstrucción d
 
 La pregunta principal es el nivel 2. Las búsquedas visuales y las pruebas contra el azar cubren los niveles 1 y 3.
 
+## Proyecto desplegado
+
+**https://huaranga.vercel.app** — web del proyecto (Next.js + función Python en Vercel) que ejecuta en vivo
+el motor `huaranga.motor` sobre el corpus Medium. Secciones:
+
+| Sección | Qué permite hacer | Pregunta |
+| --- | --- | --- |
+| Modelo | Explorar las 23 cuerdas del modelo canónico de Huánuco y la versión 1549 | — |
+| Ranking | Filtrar los 588 registros por nivel de evidencia y p; histograma de p N1 | 1 y 2 |
+| Ficha | Alinear un registro con el modelo en vivo, cuerda por cuerda, y calcular N1/N2 con réplicas y semilla elegidas | 1 y 3 |
+| Pesos | Mover los pesos y ver cómo se reordenan los candidatos (Jaccard, 5.º frente a 6.º) | 2 |
+| Laboratorio | Escribir un quipu (o partir de controles positivos y negativos) y someterlo al motor y a los dos nulos | 3 |
+| Validación · Uso del corpus | Informes generados por el motor | 3 y entregable 5 |
+
+La web no incluye el corpus: la función lo descarga de github.com/open-quipu/quipus y comprueba su SHA-256.
+Para ejecutarla en local:
+
+```sh
+python web/scripts/sync.py          # copia el motor y los resultados versionados a web/
+cd web && npm install
+npm run dev:py                      # API en :8000 (requiere fastapi, uvicorn y numpy)
+npm run dev                         # http://localhost:3000
+```
+
+`tests/test_web_sync.py` comprueba que la copia del motor en `web/api/py` sea idéntica a `src/huaranga/motor`.
+
 ## Demo para el jurado
 
 Abre [demo/index.html](demo/index.html) en un navegador desde la copia clonada.
@@ -122,9 +148,7 @@ preparar un commit, ya que esas rutas contienen archivos versionados.
 
 ## Presentación
 
-[presentacion/index.html](presentacion/index.html): abrir en el navegador (← → navegar · N notas del orador · F pantalla completa).
-Versión PDF: [presentacion/huaranga-pitch.pdf](presentacion/huaranga-pitch.pdf). Diez láminas para 5 minutos; las notas
-indican qué saltar en la versión de 3 minutos.
+[presentacion/pitch-v2/index.html](presentacion/pitch-v2/index.html): abrir en Chrome o Edge (← → navegar · N notas del expositor · F pantalla completa). Once láminas para unos 5 minutos; detalles en [presentacion/pitch-v2/README.md](presentacion/pitch-v2/README.md).
 
 ## Documentación
 
@@ -140,6 +164,7 @@ indican qué saltar en la versión de 3 minutos.
 | Herramienta | Uso |
 |---|---|
 | Claude Code | Planificación inicial (`plan.md`) y exploración de esquema. Motor `huaranga.motor` (alineamiento multi-escala, modelos nulos N1/N2, validación, SVG), demo Streamlit `app/`, tests `tests/test_motor.py` y documentos `docs/motor/`. |
+| Claude Code (web) | Web del proyecto `web/`: interfaz Next.js, API FastAPI que envuelve el motor, script de sincronización `web/scripts/sync.py`, test `tests/test_web_sync.py` y despliegue en Vercel. |
 | OpenAI Codex | Investigación, documentación y scripts de descarga y verificación. Revisión del plan, ranking, permutaciones, fichas y demo conjunta para el jurado. Implementación y pruebas de los tres motores, diseño de controles, representaciones intermedias, SVG y visores locales. Auditoría y reproducción de resultados. |
 
 ## Licencia

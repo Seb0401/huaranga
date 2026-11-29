@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huaranga · Pitch</title>
+<meta name="description" content="Pitch de Huaranga para la Hackatón Global del Quipu 2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Escenario fijo 1920×1080 escalado a la ventana. Tres fondos del mundo del quipu:
+   añil (oscuro), algodón (claro) y cochinilla (hallazgo). Las cuerdas usan los códigos
+   de color del corpus (W, LB, MB) y los valores se dibujan como nudos decimales. */
+:root {
+  color-scheme: dark;
+  --anil: #131c33; --anil-2: #1c2846; --anil-3: #2a3960;
+  --algodon: #e7e4dc; --algodon-2: #dcd8cc;
+  --tinta: #141a2a; --gris: #535b6e; --gris-d: #a7afc2;
+  --cochinilla: #9e1f37; --cochinilla-2: #b8324b; --rosa: #f3c9cf;
+  --qolle: #e3b23c; --qolle-2: #f4d27f;
+  --W: #f1e9d6; --LB: #c99c62; --MB: #87502c; --knot: rgba(22,16,10,.78); --cord-edge: rgba(0,0,0,.5);
+  --line-l: rgba(20,26,42,.16); --line-d: rgba(231,228,220,.16);
+  --f-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --f-body: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --base: 0ms;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #0b1020; }
+body { font-family: var(--f-body); color: var(--algodon); }
+body.after-scene { --base: 640ms; }
+p, h1, h2, h3, ul, figure { margin: 0; }
+button { font: inherit; }
+
+.stage {
+  position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--scale, .5)); transform-origin: center;
+  background: var(--anil);
+}
+.slide {
+  position: absolute; inset: 0; padding: 112px 128px; display: none; flex-direction: column; gap: 40px;
+  background: var(--anil); color: var(--algodon);
+}
+.slide.active { display: flex; }
+.slide { isolation: isolate; }
+.slide::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(1100px 700px at 88% -8%, rgba(60,80,130,.38), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px); }
+.slide.light::before, .slide.alt::before { background: radial-gradient(1000px 640px at 92% -10%, rgba(255,255,255,.55), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(20,26,42,.022) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, rgba(20,26,42,.016) 0 2px, transparent 2px 7px); }
+.slide.red::before { background: radial-gradient(1100px 760px at 10% 110%, rgba(0,0,0,.28), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.03) 0 2px, transparent 2px 7px); }
+.slide.light { background: var(--algodon); color: var(--tinta); --cord-edge: rgba(20,26,42,.42); }
+.slide.alt { background: var(--algodon-2); color: var(--tinta); --cord-edge: rgba(20,26,42,.42); }
+.slide.red { background: var(--cochinilla); color: #fbf3ee; }
+.speaker-notes { display: none; }
+
+/* Tipografía */
+h1 { font: 800 236px/0.86 var(--f-display); letter-spacing: -0.045em; font-variation-settings: 'opsz' 96; }
+h2 { font: 700 70px/1.02 var(--f-display); letter-spacing: -0.03em; text-wrap: balance; max-width: 1560px; }
+h3 { font: 700 36px/1.1 var(--f-display); letter-spacing: -0.01em; }
+.eyebrow { font: 600 22px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--qolle); display: flex; align-items: center; gap: 16px; }
+.eyebrow::before { content: ''; width: 44px; height: 6px; border-radius: 3px; background: currentColor; box-shadow: 0 0 0 0 transparent; }
+.light .eyebrow, .alt .eyebrow { color: var(--cochinilla); }
+.red .eyebrow { color: var(--qolle-2); }
+.lead { font-size: 32px; line-height: 1.42; color: var(--gris-d); max-width: 1500px; text-wrap: pretty; }
+.light .lead, .alt .lead { color: var(--gris); }
+.red .lead { color: var(--rosa); }
+.small { font-size: 23px; line-height: 1.45; color: var(--gris-d); }
+.light .small, .alt .small { color: var(--gris); }
+.mono { font-family: var(--f-mono); }
+b, strong { font-weight: 700; color: inherit; }
+.hl { color: var(--qolle); }
+.light .hl, .alt .hl { color: var(--cochinilla); }
+.code { font: 600 .9em var(--f-mono); letter-spacing: -.01em; }
+.head { display: flex; flex-direction: column; gap: 22px; }
+
+/* Entrada de elementos */
+@keyframes rv { from { opacity: 0; transform: translateY(28px); } }
+@keyframes rvx { from { opacity: 0; transform: translateX(-36px); } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.06); } }
+.slide.active .rv { animation: rv .75s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--base) + var(--d, 0) * 1ms); }
+.slide.active .rvx { animation: rvx .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--base) + var(--d, 0) * 1ms); }
+.slide.active .pop { animation: pop .6s cubic-bezier(.3,1.4,.5,1) both; animation-delay: calc(var(--base) + var(--d, 0) * 1ms); }
+
+/* Quipu en SVG */
+svg.quipu { overflow: visible; display: block; }
+.q-main { stroke-linecap: round; }
+.q-drop { transform-box: fill-box; transform-origin: 50% 0; }
+.slide.active .q-drop { animation: qdrop .9s cubic-bezier(.3,1.25,.5,1) both; animation-delay: calc(var(--base) + 200ms + var(--i) * 38ms); }
+.slide.active .q-knot { animation: qknot .4s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--base) + 700ms + var(--i) * 38ms + var(--k, 0) * 40ms); transform-box: fill-box; transform-origin: center; }
+.slide.active .q-mainline { animation: qdraw 1s cubic-bezier(.6,0,.2,1) both; animation-delay: var(--base); }
+.slide.active .q-fade { animation: rv .6s ease both; animation-delay: calc(var(--base) + 1000ms + var(--i, 0) * 60ms); }
+@keyframes qdrop { from { transform: scaleY(0); } }
+@keyframes qknot { from { transform: scale(0); opacity: 0; } }
+@keyframes qdraw { from { stroke-dashoffset: 2200; } }
+.q-sway { animation: sway 6s ease-in-out infinite alternate; transform-box: view-box; }
+.q-val { font: 600 20px var(--f-mono); text-anchor: middle; }
+.q-glabel { font: 700 26px var(--f-display); }
+.q-gsub { font: 500 20px var(--f-mono); }
+.q-band { font: 500 17px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---------- 1 · Portada ---------- */
+.s-cover { justify-content: flex-start; }
+.cover-meta { display: flex; justify-content: space-between; align-items: center; }
+.cover-meta .small { font-family: var(--f-mono); font-size: 20px; letter-spacing: .02em; }
+.s-cover h1 { margin-top: 26px; }
+.s-cover h1 .q { color: var(--qolle); }
+.s-cover .lead { max-width: 1180px; font-size: 31px; }
+#qCover { position: absolute; left: 0; bottom: 0; width: 1920px; height: 470px; }
+.cover-tag { position: absolute; right: 128px; top: 360px; text-align: right; font: 500 20px/1.6 var(--f-mono); color: var(--gris-d); }
+.cover-tag b { color: var(--algodon); font-weight: 600; }
+
+/* ---------- 2 · Modelo ---------- */
+.model-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.total-chip { display: flex; align-items: baseline; gap: 18px; padding: 18px 28px; border-radius: 999px; background: var(--anil); color: var(--algodon); flex-shrink: 0; }
+.total-chip .n { font: 800 54px/1 var(--f-display); color: var(--qolle); letter-spacing: -.02em; }
+.total-chip span { font-size: 22px; }
+#qModel { width: 1664px; height: 560px; margin-top: 6px; }
+.legend { display: flex; gap: 36px; align-items: center; font-size: 22px; color: var(--gris); }
+.legend i { display: inline-block; vertical-align: middle; margin-right: 10px; }
+.legend .sw { width: 34px; height: 12px; border-radius: 6px; border: 1px solid rgba(0,0,0,.2); }
+.legend .kn { width: 16px; height: 13px; border-radius: 50%; background: var(--W); border: 2px solid var(--knot); }
+
+/* ---------- 3 · Escala ---------- */
+.scale-grid { display: grid; grid-template-columns: 880px 1fr; gap: 72px; flex: 1; min-height: 0; }
+#qScale { width: 880px; height: 600px; }
+.points { display: flex; flex-direction: column; gap: 34px; padding-top: 18px; }
+.point { display: grid; grid-template-columns: 118px 1fr; gap: 22px; align-items: start; }
+.point .ix { font: 800 54px/1 var(--f-display); color: var(--cochinilla); }
+.point p { font-size: 26px; line-height: 1.45; color: var(--gris); }
+.point h3 { margin-bottom: 8px; }
+.units { display: flex; gap: 0; border-radius: 16px; overflow: hidden; border: 2px solid var(--line-l); align-self: flex-start; }
+.units div { padding: 14px 26px; font: 500 22px var(--f-mono); color: var(--gris); }
+.units div b { font-family: var(--f-display); font-size: 30px; color: var(--tinta); margin-right: 10px; }
+.units div + div { border-left: 2px solid var(--line-l); }
+
+/* ---------- 4 · Método ---------- */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; flex: 1; min-height: 0; }
+.step { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 32px 36px 34px; border-radius: 28px; background: var(--anil-2); border: 2px solid var(--line-d); }
+.step.key { border-color: var(--qolle); background: linear-gradient(180deg, rgba(227,178,60,.1), rgba(227,178,60,0) 60%), var(--anil-2); }
+.step .tag { font: 600 22px var(--f-mono); color: var(--qolle); letter-spacing: .1em; }
+.step h3 { font-size: 42px; }
+.step p { font-size: 23px; line-height: 1.45; color: var(--gris-d); }
+.flow { position: relative; padding-top: 62px; flex: 1; min-height: 0; display: flex; }
+.flow .steps { flex: 1; }
+.flow-main { position: absolute; left: -24px; right: -24px; top: 0; height: 18px; border-radius: 9px; transform-origin: left;
+  background: repeating-linear-gradient(-60deg, rgba(0,0,0,.22) 0 5px, transparent 5px 11px), var(--W); box-shadow: 0 5px 14px rgba(0,0,0,.45); }
+.slide.active .flow-main { animation: growx 1s cubic-bezier(.6,0,.2,1) both; animation-delay: var(--base); }
+@keyframes growx { from { transform: scaleX(0); } }
+.step .hang { position: absolute; left: 50%; top: -64px; width: 11px; height: 66px; margin-left: -5.5px; transform-origin: top;
+  background: repeating-linear-gradient(-60deg, rgba(0,0,0,.22) 0 4px, transparent 4px 9px), var(--W); }
+.step.key .hang { background-color: var(--qolle); background-image: repeating-linear-gradient(-60deg, rgba(0,0,0,.22) 0 4px, transparent 4px 9px); }
+.step .hang::after { content: ''; position: absolute; left: 50%; top: 20px; width: 26px; height: 22px; margin-left: -13px; border-radius: 50%;
+  background: inherit; box-shadow: inset 0 0 0 2.5px var(--knot), 0 3px 6px rgba(0,0,0,.4); }
+.slide.active .step .hang { animation: grow .5s cubic-bezier(.3,1.3,.5,1) both; animation-delay: calc(var(--base) + 600ms + var(--k) * 140ms); }
+.funnel { display: flex; align-items: center; gap: 24px; }
+.funnel > div { display: flex; align-items: baseline; gap: 16px; padding: 14px 30px; border-radius: 999px; background: var(--anil-2); border: 2px solid var(--line-d); font-size: 24px; color: var(--gris-d); white-space: nowrap; }
+.funnel .n { font: 800 48px/1 var(--f-display); color: var(--algodon); letter-spacing: -.02em; }
+.funnel .win5 { background: var(--qolle); border-color: var(--qolle); color: var(--tinta); box-shadow: 0 0 0 8px rgba(227,178,60,.15); }
+.funnel .win5 .n { color: var(--tinta); }
+.funnel .arrow { flex: 1; height: 4px; position: relative; background: repeating-linear-gradient(90deg, var(--gris-d) 0 10px, transparent 10px 18px); }
+.funnel .arrow::after { content: ''; position: absolute; right: -4px; top: -8px; border: 10px solid transparent; border-left: 14px solid var(--gris-d); border-right: 0; }
+.viz { position: relative; height: 140px; border-radius: 18px; background: rgba(0,0,0,.22); overflow: hidden; }
+.cellx { position: absolute; top: 50%; width: 58px; height: 58px; margin-top: -29px; border-radius: 12px; display: grid; place-items: center;
+  font: 600 24px var(--f-mono); background: var(--anil-3); color: var(--algodon); transition: left .7s cubic-bezier(.6,0,.2,1), background .3s; }
+.cellx.w { background: var(--W); color: var(--tinta); } .cellx.l { background: var(--LB); color: var(--tinta); } .cellx.m { background: var(--MB); color: #fbf3ee; }
+.align-viz .row { position: absolute; left: 24px; right: 24px; display: flex; gap: 10px; }
+.align-viz .row span { width: 50px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 600 21px var(--f-mono); }
+.align-viz .r1 { top: 18px; } .align-viz .r2 { bottom: 18px; }
+.align-viz .r1 span { background: var(--qolle); color: var(--tinta); }
+.align-viz .r2 span { background: var(--anil-3); color: var(--algodon); }
+.align-viz .r2 span.gap { background: transparent; border: 2px dashed var(--gris-d); color: var(--gris-d); }
+.align-viz .links { position: absolute; left: 24px; right: 24px; top: 62px; height: 46px; display: flex; gap: 10px; }
+.align-viz .links i { width: 50px; display: flex; justify-content: center; }
+.align-viz .links i::after { content: ''; width: 3px; height: 100%; background: var(--qolle); transform-origin: top; }
+.align-viz .links i.no::after { background: transparent; }
+.slide.active .align-viz .links i::after { animation: grow .5s ease both; animation-delay: calc(var(--base) + 700ms + var(--k) * 90ms); }
+@keyframes grow { from { transform: scaleY(0); } }
+.step-foot { margin-top: auto; font: 500 20px var(--f-mono); color: var(--gris-d); }
+
+/* ---------- 5 · Hallazgo ---------- */
+.hall { display: grid; grid-template-columns: 620px 1fr; gap: 80px; align-items: center; }
+.big30 { position: relative; font: 800 300px/0.8 var(--f-display); letter-spacing: -.05em; display: flex; align-items: center; gap: 30px; }
+.big30 .three { position: relative; color: var(--rosa); }
+.big30 .three::after { content: ''; position: absolute; left: -10px; right: -10px; top: 52%; height: 22px; border-radius: 11px; background: var(--qolle); transform-origin: left; }
+.slide.active .big30 .three::after { animation: strike .5s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(var(--base) + 1100ms); }
+@keyframes strike { from { transform: scaleX(0); } }
+.big30 .arr { font-size: 150px; color: var(--rosa); font-weight: 500; }
+.big30 .zero { color: #fff; }
+.slide.active .big30 .zero { animation: pop .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--base) + 1450ms); }
+table.t { border-collapse: collapse; width: 100%; font-size: 27px; }
+table.t th { text-align: left; font: 600 18px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; padding: 12px 16px; border-bottom: 2px solid currentColor; opacity: .75; }
+table.t td { padding: 18px 16px; border-bottom: 1px solid var(--line-l); }
+.red table.t td { border-color: rgba(255,255,255,.2); }
+table.t .n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.verdict { display: inline-flex; align-items: center; gap: 10px; padding: 6px 16px; border-radius: 999px; background: rgba(0,0,0,.25); font-size: 22px; font-weight: 600; }
+.verdict::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--qolle); }
+.slide.active table.t tbody tr { animation: rvx .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--base) + 300ms + var(--r, 0) * 120ms); }
+.signal { display: flex; gap: 48px; align-items: center; padding: 28px 36px; border-radius: 24px; background: rgba(0,0,0,.18); }
+.signal .n { font: 800 72px/1 var(--f-display); color: var(--qolle-2); white-space: nowrap; }
+.signal p { font-size: 27px; line-height: 1.45; color: #fbe8ea; }
+
+/* ---------- 6 · Eje 1 ---------- */
+.eje1 { display: grid; grid-template-columns: 760px 1fr; gap: 88px; flex: 1; min-height: 0; align-items: center; }
+#qMatch { width: 760px; height: 430px; }
+.match { display: flex; flex-direction: column; gap: 18px; }
+.match-grid { display: grid; grid-template-columns: 180px repeat(8, 58px); column-gap: 10px; row-gap: 0; align-items: center; }
+.match-grid .lab { font: 600 20px var(--f-mono); color: var(--gris); }
+.match-grid .c { height: 66px; border-radius: 12px; display: grid; place-items: center; font: 700 28px var(--f-mono); }
+.match-grid .c.m { background: var(--LB); color: var(--tinta); }
+.match-grid .c.m.w { background: #fff; border: 2px solid var(--line-l); }
+.match-grid .c.q { background: var(--anil); color: var(--algodon); }
+.match-grid .c.q.hot { background: var(--cochinilla); color: #fff; }
+.match-grid .ln { height: 64px; display: flex; justify-content: center; }
+.match-grid .ln::after { content: ''; width: 3px; height: 100%; background: var(--cochinilla); transform-origin: top; }
+.slide.active .match-grid .ln::after { animation: grow .45s ease both; animation-delay: calc(var(--base) + 600ms + var(--k) * 80ms); }
+.match-grid .ln.lab::after { display: none; }
+.match-grid .scale { font: 600 19px var(--f-mono); color: var(--cochinilla); }
+.ur-card { padding: 30px 34px; border-radius: 22px; background: var(--anil); color: var(--algodon); display: flex; flex-direction: column; gap: 14px; }
+.ur-card .small { font-size: 22px; color: var(--gris-d); }
+.ur-card .small b { color: var(--algodon); }
+.ur-card .ps { display: flex; gap: 32px; font: 600 24px var(--f-mono); color: var(--qolle); }
+.pchart { display: flex; flex-direction: column; gap: 0; }
+.pchart .hdr, .pchart .row { display: grid; grid-template-columns: 130px 170px 80px 90px 1fr; gap: 18px; align-items: center; }
+.pchart .hdr { font: 600 17px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gris); padding-bottom: 12px; border-bottom: 2px solid var(--tinta); }
+.pchart .row { padding: 24px 0; border-bottom: 1px solid var(--line-l); font-size: 25px; }
+.pchart .row .code { font-size: 24px; }
+.pchart .n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.track { position: relative; height: 30px; }
+.track .bar { position: absolute; left: 0; top: 4px; height: 22px; border-radius: 0 11px 11px 0; background: var(--cochinilla); transform-origin: left; }
+.slide.active .track .bar { animation: barin .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--base) + 500ms + var(--r) * 110ms); }
+@keyframes barin { from { transform: scaleX(0); } }
+.track .pv { position: absolute; top: 0; font: 600 20px var(--f-mono); line-height: 30px; padding-left: 12px; color: var(--tinta); }
+.track .thr { position: absolute; top: -10px; bottom: -10px; width: 0; border-left: 3px dashed var(--tinta); }
+.pchart .axis { position: relative; height: 34px; margin-left: 542px; font: 500 17px var(--f-mono); color: var(--gris); }
+.pchart .axis span { position: absolute; top: 8px; transform: translateX(-50%); white-space: nowrap; }
+
+/* ---------- 7 · Eje 2 ---------- */
+.eje2 { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; flex: 1; min-height: 0; align-items: center; }
+#qTriads { width: 800px; height: 330px; }
+.formula { font: 800 80px/1 var(--f-display); letter-spacing: -.03em; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.formula .t { padding: 10px 22px; border-radius: 18px; background: var(--anil-3); }
+.formula .op { color: var(--qolle); }
+.dots22 { display: grid; grid-template-columns: repeat(11, 46px); gap: 14px; }
+.dots22 i { height: 46px; border-radius: 50%; border: 3px solid var(--gris-d); opacity: .5; }
+.dots22 i.on { background: var(--qolle); border-color: var(--qolle); opacity: 1; }
+.slide.active .dots22 i.on { animation: pop .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--base) + 600ms + var(--k) * 70ms); }
+.ranklist { display: flex; flex-direction: column; gap: 0; }
+.ranklist .r { display: grid; grid-template-columns: 54px 150px 1fr 120px 120px; align-items: center; gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--line-d); font-size: 25px; }
+.ranklist .hdr { font: 600 17px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gris-d); border-bottom: 2px solid var(--gris-d); }
+.ranklist .pos { font: 800 30px var(--f-display); color: var(--gris-d); }
+.pill { justify-self: start; padding: 5px 14px; border-radius: 999px; font: 600 18px var(--f-mono); }
+.pill.ok { background: var(--qolle); color: var(--tinta); }
+.pill.no { background: transparent; border: 2px solid var(--gris-d); color: var(--gris-d); }
+.zero5 { display: flex; align-items: baseline; gap: 24px; }
+.zero5 .n { font: 800 120px/1 var(--f-display); color: var(--qolle); letter-spacing: -.04em; }
+.zero5 p { font-size: 27px; color: var(--gris-d); line-height: 1.4; }
+.converge { padding: 26px 32px; border-radius: 22px; border: 2px solid var(--qolle); font-size: 27px; line-height: 1.45; }
+
+/* ---------- 8 · Demo (capturas pendientes) ---------- */
+.demo { display: grid; grid-template-columns: 1.55fr 1fr; gap: 44px; flex: 1; min-height: 0; perspective: 2400px; }
+.demo > .win { transform: rotateY(7deg); transform-origin: left center; }
+.demo-side .win { transform: rotateY(-9deg); transform-origin: right center; }
+.demo-side .win:last-child { margin-left: 40px; }
+.demo-side { display: grid; grid-template-rows: 1fr 1fr; gap: 36px; min-height: 0; }
+.win { position: relative; border-radius: 22px; background: var(--anil-2); border: 2px solid var(--line-d); overflow: hidden; display: flex; flex-direction: column; min-height: 0; box-shadow: 0 40px 80px rgba(0,0,0,.35); }
+.win-bar { display: flex; align-items: center; gap: 10px; padding: 14px 20px; background: rgba(0,0,0,.25); font: 500 18px var(--f-mono); color: var(--gris-d); }
+.win-bar i { width: 13px; height: 13px; border-radius: 50%; background: var(--anil-3); }
+.win-bar span { margin-left: 14px; }
+.win-body { flex: 1; position: relative; display: grid; place-items: center; min-height: 0; }
+.win-body img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.pending { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 24px; border: 3px dashed var(--anil-3); border-radius: 18px; width: calc(100% - 64px); height: calc(100% - 64px); justify-content: center; }
+.pending b { font: 700 30px var(--f-display); color: var(--algodon); }
+.pending span { font: 500 19px var(--f-mono); color: var(--gris-d); }
+.feat { display: flex; gap: 14px; flex-wrap: wrap; }
+.feat span { padding: 10px 20px; border-radius: 999px; background: var(--anil-2); border: 2px solid var(--line-d); font-size: 22px; }
+
+/* ---------- 9 · Validación ---------- */
+.vals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
+.val { display: flex; flex-direction: column; gap: 14px; padding-top: 26px; border-top: 6px solid var(--tinta); }
+.val .n { font: 800 112px/0.9 var(--f-display); letter-spacing: -.04em; color: var(--cochinilla); font-variant-numeric: tabular-nums; }
+.val .n small { font-size: .5em; color: var(--tinta); }
+.val p { font-size: 25px; line-height: 1.45; color: var(--gris); }
+.hidden-q { display: flex; flex-direction: column; gap: 10px; }
+#q395 { width: 1664px; height: 200px; }
+.slide.active #q395 .lens { animation: lens 1.9s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(var(--base) + 500ms); }
+@keyframes lens { 0% { transform: translateX(-880px); opacity: 0; } 15% { opacity: 1; } }
+.slide.active #q395 .h395 { animation: hglow .5s ease both; animation-delay: calc(var(--base) + 2300ms); }
+@keyframes hglow { from { stroke: var(--LB); } }
+.strip395-old { position: relative; height: 96px; width: 1580px; border-radius: 6px;
+  background: repeating-linear-gradient(90deg, var(--LB) 0 2px, transparent 2px 4px); opacity: .9; }
+.strip395 .band { position: absolute; left: 848px; width: 92px; top: -14px; bottom: -14px; border: 4px solid var(--cochinilla); border-radius: 10px;
+  background: repeating-linear-gradient(90deg, var(--cochinilla) 0 2px, transparent 2px 4px); }
+.slide.active .strip395 .band { animation: scan 1.6s cubic-bezier(.6,0,.2,1) both; animation-delay: calc(var(--base) + 500ms); }
+@keyframes scan { 0% { left: -100px; opacity: 0; } 15% { opacity: 1; } 100% { left: 848px; } }
+.strip395 .tagq { position: absolute; left: 960px; top: -54px; font: 600 20px var(--f-mono); color: var(--cochinilla); white-space: nowrap; }
+.foot-mono { font: 500 22px var(--f-mono); color: var(--gris); display: flex; gap: 34px; flex-wrap: wrap; }
+.foot-mono span::before { content: '▸ '; color: var(--cochinilla); }
+
+/* ---------- 10 · Límites ---------- */
+.lim { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex: 1; min-height: 0; border-radius: 28px; overflow: hidden; }
+.lim > div { padding: 52px 56px; display: flex; flex-direction: column; gap: 30px; }
+.lim .yes { background: var(--algodon); }
+.lim .no { background: var(--anil); color: var(--algodon); }
+.lim h3 { font-size: 48px; }
+.lim ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 26px; }
+.lim li { display: grid; grid-template-columns: 40px 1fr; gap: 18px; font-size: 28px; line-height: 1.42; }
+.lim li::before { content: ''; width: 26px; height: 46px; justify-self: center; background: center / contain no-repeat; }
+.slide.active .lim li { animation: rvx .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--base) + 500ms + var(--r, 0) * 140ms); }
+.lim { position: relative; }
+.lim::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 1; background: repeating-linear-gradient(-60deg, rgba(0,0,0,.22) 0 5px, transparent 5px 11px), var(--MB); }
+.lim .yes li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='46'%3E%3Cline x1='13' y1='0' x2='13' y2='46' stroke='%23160f0a' stroke-width='10' stroke-linecap='round'/%3E%3Cline x1='13' y1='0' x2='13' y2='46' stroke='%2387502c' stroke-width='7' stroke-linecap='round'/%3E%3Cellipse cx='13' cy='21' rx='10.5' ry='8.5' fill='%2387502c' stroke='%23160f0a' stroke-width='2'/%3E%3Cpath d='M4 17 C9 11 17 31 22 25' fill='none' stroke='%23160f0a' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M4 17 C9 11 17 31 22 25' fill='none' stroke='%2387502c' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.lim .no li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='46'%3E%3Cline x1='13' y1='2' x2='13' y2='44' stroke='%23a7afc2' stroke-width='5' stroke-dasharray='5 5' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.lim .no li { color: var(--gris-d); }
+.lim .no li b { color: var(--algodon); }
+.lim .cap { font: 500 20px var(--f-mono); color: var(--gris); margin-top: auto; }
+.lim .no .cap { color: var(--gris-d); }
+
+/* ---------- 11 · Cierre ---------- */
+.s-end { justify-content: space-between; }
+.s-end h2 { font-size: 88px; max-width: 1020px; }
+.links { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 32px; }
+.links > div { padding: 30px 34px; border-radius: 22px; background: var(--anil-2); border: 2px solid var(--line-d); display: flex; flex-direction: column; gap: 12px; }
+.links h3 { font-size: 30px; color: var(--qolle); }
+.links p { font-size: 23px; line-height: 1.5; color: var(--gris-d); }
+.links .mono { font-size: 22px; color: var(--algodon); white-space: nowrap; }
+.thanks { display: flex; justify-content: space-between; align-items: flex-end; }
+.thanks p:first-child { font: 800 96px/1 var(--f-display); letter-spacing: -.03em; }
+#qEnd { position: absolute; right: 110px; top: 0; width: 700px; height: 500px; }
+
+/* ---------- Interfaz del presentador ---------- */
+.progress { position: fixed; left: 0; bottom: 0; height: 4px; width: 0; background: var(--qolle); z-index: 60; transition: width .5s ease; }
+.hud { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 61; display: flex; gap: 8px; align-items: center;
+  font: 500 13px var(--f-mono); color: #c9cfdd; transition: opacity .4s; }
+.hud button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(12,18,34,.72); color: #e7e4dc; cursor: pointer; }
+.hud button:focus-visible { outline: 2px solid var(--qolle); outline-offset: 2px; }
+.hud #counter { padding: 0 8px; min-width: 64px; text-align: center; }
+body.idle .hud { opacity: 0; }
+.notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 36vh; overflow: auto; z-index: 59; display: none; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(11,16,32,.95); color: #ebe7dd; font: 18px/1.55 var(--f-body); white-space: pre-line; border-top: 2px solid var(--qolle); }
+.notes.open { display: block; }
+.notes .t { font: 600 14px var(--f-mono); color: var(--qolle); letter-spacing: .1em; display: block; margin-bottom: 6px; }
+
+/* ---------- Escenas de transición ---------- */
+.tx { position: absolute; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+.tx > * { position: absolute; }
+.tx .full { inset: 0; }
+.tx-label { left: 50%; top: 50%; transform: translate(-50%, -50%); font: 800 120px/1 var(--f-display); letter-spacing: -.03em; white-space: nowrap; text-align: center; }
+.tx-label small { display: block; margin-top: 18px; font: 600 28px var(--f-mono); letter-spacing: .18em; text-transform: uppercase; }
+.tx-chip { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 18px 34px; border-radius: 999px; background: var(--tinta); color: var(--algodon);
+  font: 600 28px var(--f-mono); letter-spacing: .08em; white-space: nowrap; box-shadow: 0 30px 60px rgba(0,0,0,.4); z-index: 5; }
+.tx-cord { top: 0; height: 1080px; transform-origin: 50% 0;
+  background-image: repeating-linear-gradient(-58deg, rgba(0,0,0,.13) 0 5px, transparent 5px 11px); }
+.tx-cord i { position: absolute; left: 50%; width: 30px; height: 24px; margin-left: -15px; border-radius: 50%; background: inherit; box-shadow: inset 0 0 0 3px rgba(18,14,10,.5), 0 3px 6px rgba(0,0,0,.3); }
+.tx-cord i.long { height: 62px; border-radius: 15px; background-image: repeating-linear-gradient(0deg, rgba(18,14,10,.45) 0 3px, transparent 3px 11px); }
+.tx-primary { left: -20px; right: -20px; top: -6px; height: 40px; border-radius: 20px; background: var(--W);
+  background-image: repeating-linear-gradient(-60deg, rgba(0,0,0,.18) 0 6px, transparent 6px 14px); z-index: 3; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.tx-row { left: 0; width: 100%; height: 121px; display: flex; gap: 12px; align-items: center; padding: 0 12px; white-space: nowrap; }
+.tx-row span { flex: 0 0 auto; width: 108px; height: 92px; border-radius: 16px; display: grid; place-items: center; font: 700 40px var(--f-mono); background: rgba(255,255,255,.07); color: rgba(231,228,220,.75); }
+.tx-row span.hit { background: var(--qolle); color: var(--tinta); }
+.tx-tile { width: 161px; height: 155px; display: grid; place-items: center; font: 700 64px var(--f-mono); color: rgba(231,228,220,.8); background: var(--anil-2); border: 1px solid var(--anil); }
+.tx-tile.hot { background: var(--cochinilla); color: #fff; }
+.tx-ring { left: 50%; width: 92px; height: 34px; margin-left: -46px; border-radius: 50%; background: var(--W); box-shadow: inset 0 -6px 0 rgba(18,14,10,.3), 0 4px 8px rgba(0,0,0,.35); }
+.tx-ledger { inset: 0; background: var(--anil); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.tx-ledger .col { position: relative; overflow: hidden; border-right: 2px solid var(--line-d); padding: 40px 36px; }
+.tx-ledger h4 { margin: 0 0 24px; font: 800 44px var(--f-display); color: var(--qolle); }
+.tx-ledger .feed { display: flex; flex-direction: column; gap: 16px; font: 600 34px var(--f-mono); color: rgba(231,228,220,.7); }
+.tx-ledger .feed b { color: var(--qolle); }
+.tx-win { left: 210px; top: 110px; width: 1500px; height: 860px; border-radius: 28px; background: var(--anil-2); border: 2px solid var(--line-d); overflow: hidden; box-shadow: 0 60px 120px rgba(0,0,0,.5); }
+.tx-win .bar { height: 60px; background: rgba(0,0,0,.3); display: flex; gap: 12px; align-items: center; padding: 0 24px; font: 500 22px var(--f-mono); color: var(--gris-d); }
+.tx-win .bar i { width: 16px; height: 16px; border-radius: 50%; background: var(--anil-3); }
+.tx-win .bar i:first-child { background: var(--cochinilla); } .tx-win .bar i:nth-child(2) { background: var(--qolle); }
+.tx-win .body { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; display: grid; grid-template-columns: 300px 1fr; }
+.tx-win .side { background: rgba(0,0,0,.15); padding: 30px; display: flex; flex-direction: column; gap: 18px; }
+.tx-win .side i { height: 24px; border-radius: 12px; background: var(--anil-3); }
+.tx-win .main { position: relative; }
+.tx-field { inset: 0; background: var(--algodon); padding: 30px 40px; overflow: hidden; font: 500 34px/58px var(--f-mono); color: rgba(20,26,42,.22); white-space: pre; letter-spacing: .08em; }
+.tx-field .hit { color: var(--cochinilla); font-weight: 700; }
+.tx-beam { top: 0; height: 1080px; width: 240px; background: linear-gradient(90deg, transparent, rgba(227,178,60,.55), transparent); mix-blend-mode: multiply; }
+.tx-half { top: 0; width: 960px; height: 1080px; display: grid; place-items: center; font: 800 96px var(--f-display); letter-spacing: -.03em; }
+.tx-half.l { left: 0; background: var(--algodon); color: var(--tinta); }
+.tx-half.r { left: 960px; background: var(--anil); color: var(--algodon); }
+.tx-seam { left: 946px; top: 0; width: 28px; height: 1080px; background: var(--MB); transform-origin: top; z-index: 3;
+  background-image: repeating-linear-gradient(-60deg, rgba(0,0,0,.22) 0 5px, transparent 5px 11px); }
+.tx-count { left: 50%; top: 620px; transform: translateX(-50%); text-align: center; font: 800 190px/1 var(--f-display); letter-spacing: -.04em; color: var(--qolle); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tx-count small { display: block; font: 600 30px var(--f-mono); color: var(--algodon); letter-spacing: .16em; text-transform: uppercase; margin-top: 16px; }
+
+@keyframes sway { from { transform: rotate(-.4deg); } to { transform: rotate(.4deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .slide.active * { animation: none !important; transition: none !important; }
+}
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: none; }
+  .stage { position: static; transform: none !important; width: 1920px; height: auto; overflow: visible; }
+  .slide { display: flex !important; position: relative; width: 1920px; height: 1080px; break-after: page; }
+  .slide * { animation: none !important; }
+  .hud, .progress, .notes, .tx { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="ply" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-38)"><rect width="7" height="7" fill="none"/><line x1="1" y1="0" x2="1" y2="7" stroke="rgba(0,0,0,.24)" stroke-width="2.6"/><line x1="4.5" y1="0" x2="4.5" y2="7" stroke="rgba(255,255,255,.14)" stroke-width="1.2"/></pattern></defs></svg>
+
+<!-- 1 · Portada -->
+<section class="slide dark s-cover" data-title="Portada" data-time="0:00 · 15 s">
+  <div class="cover-meta rv">
+    <p class="eyebrow">Hackatón Global del Quipu 2026 · Nivel 2</p>
+    <p class="small">github.com/Seb0401/huaranga</p>
+  </div>
+  <h1 class="rv" style="--d:90">Huaranga<span class="q">.</span></h1>
+  <p class="lead rv" style="--d:220">El Quipu de Huánuco (1549) convertido en una consulta sobre <b>575 registros arqueológicos</b>: qué parte del protocolo reproducen, a qué escala decimal y con qué probabilidad sería casualidad.</p>
+  <p class="cover-tag rv" style="--d:400"><b>23 cuerdas · 3 bloques</b><br>valores en nudos decimales<br>[Integrantes del equipo]</p>
+  <svg class="quipu" id="qCover" viewBox="0 0 1920 470" aria-label="Las 23 cuerdas del modelo de Huánuco con sus nudos"></svg>
+  <div class="speaker-notes">Somos Huaranga. Respondemos el nivel 2: qué quipus representan mejor el género del modelo de Huánuco, y con qué evidencia. Abajo están las 23 cuerdas del modelo, con sus valores anudados como en un quipu real. Nuestra pregunta no es si un quipu tiene esos números, sino si tiene esa forma.</div>
+</section>
+
+<!-- 2 · Modelo -->
+<section class="slide light" data-title="El modelo" data-time="0:15 · 30 s">
+  <div class="model-row">
+    <div class="head">
+      <p class="eyebrow rv">El modelo etnohistórico</p>
+      <h2 class="rv" style="--d:80">Huánuco, 1549: cuatro huarangas repartidas en 23 cuerdas</h2>
+    </div>
+    <div class="total-chip pop" style="--d:1500"><span class="n">4 000</span><span>declarado<br>= 4 huarangas</span></div>
+  </div>
+  <svg class="quipu" id="qModel" viewBox="0 0 1664 560" aria-label="Modelo de Huánuco: bloques A, B y C con sus valores"></svg>
+  <div class="legend rv" style="--d:1300">
+    <span><i class="sw" style="background:var(--W)"></i>W blanco</span>
+    <span><i class="sw" style="background:var(--LB)"></i>LB marrón claro</span>
+    <span><i class="sw" style="background:var(--MB)"></i>MB marrón medio</span>
+    <span><i class="kn"></i>1 nudo simple = 1 en su posición decimal</span>
+    <span class="mono" style="font-size:19px">* La lámina dice 1 500; el dibujo suma 1 380</span>
+  </div>
+  <div class="speaker-notes">Este es el modelo de Alejo Rojas, transcrito cuerda por cuerda: 23 colgantes en 3 bloques, con los valores anudados en centenas y decenas. Buscamos en el corpus tres rasgos: servicios en pares de valores iguales, bloques de color que marcan categorías y totales decimales. El total de 4000 son exactamente las cuatro huarangas de los chupachos. El bloque B suma 1380 en el dibujo y 1500 en la lámina: lo marcamos como pendiente.</div>
+</section>
+
+<!-- 3 · Escala -->
+<section class="slide alt" data-title="La idea" data-time="0:45 · 30 s">
+  <div class="head">
+    <p class="eyebrow rv">La idea</p>
+    <h2 class="rv" style="--d:80">Buscamos la forma del reparto, no sus números</h2>
+  </div>
+  <div class="scale-grid">
+    <svg class="quipu" id="qScale" viewBox="0 0 880 600" aria-label="El mismo reparto a escala huaranga y pachaca: los nudos bajan una posición"></svg>
+    <div class="points">
+      <div class="units rv" style="--d:300"><div><b>10</b>chunka</div><div><b>100</b>pachaca</div><div><b>1 000</b>huaranga</div></div>
+      <div class="point rv" style="--d:450"><span class="ix">÷10</span><div><h3>El sistema era decimal</h3><p>Un reparto hecho para una pachaca tiene la misma forma que el de Huánuco con valores diez veces menores. En el quipu, los nudos bajan una posición.</p></div></div>
+      <div class="point rv" style="--d:600"><span class="ix">1–10</span><div><h3>Los números literales fallan</h3><p>Los valores más frecuentes del corpus van de 1 a 10. Buscar «400» o «150» solo encuentra coincidencias.</p></div></div>
+      <div class="point rv" style="--d:750"><span class="ix">×4</span><div><h3>Cuatro escalas, sin trampa</h3><p>Probamos 1:1, 1/10, 1/100 y ×10 y nos quedamos con la mejor. El modelo nulo repite la misma búsqueda.</p></div></div>
+    </div>
+  </div>
+  <div class="speaker-notes">[Versión de 3 min: decir solo la primera frase y pasar.] La administración inca era decimal. Si un registro del mismo género se hizo para una pachaca, no comparte ni un número con Huánuco, pero sí la forma: en el quipu, los mismos nudos aparecen una posición más abajo. Por eso comparamos a cuatro escalas; y para no inflar la significancia, el modelo nulo también elige su mejor escala.</div>
+</section>
+
+<!-- 4 · Método -->
+<section class="slide dark" data-title="Cómo buscamos" data-time="1:15 · 35 s">
+  <div class="head">
+    <p class="eyebrow rv">Cómo buscamos</p>
+    <h2 class="rv" style="--d:80">Un alineamiento y dos preguntas contra el azar</h2>
+  </div>
+  <div class="flow">
+    <i class="flow-main"></i>
+    <div class="steps">
+      <div class="step rv" style="--d:250">
+        <i class="hang" style="--k:0"></i>
+        <p class="tag">PASO 1 · ALINEAR</p>
+        <div class="viz align-viz">
+          <div class="row r1"><span>40</span><span>40</span><span>40</span><span>60</span><span>40</span><span>40</span><span>40</span></div>
+          <div class="links"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i class="no"></i><i style="--k:4"></i><i style="--k:5"></i></div>
+          <div class="row r2"><span>4</span><span>4</span><span>4</span><span>6</span><span class="gap">–</span><span>4</span><span>4</span></div>
+        </div>
+        <h3>Modelo contra cada quipu</h3>
+        <p>Alineamiento local de las 23 cuerdas a cuatro escalas: valores, pares iguales, color y límites de grupo. Una cuerda sin nudos no cuenta como cero.</p>
+      </div>
+      <div class="step rv" style="--d:400">
+        <i class="hang" style="--k:1"></i>
+        <p class="tag">N1 · ¿ES ESTRUCTURA?</p>
+        <div class="viz shuf" data-kind="n1">
+          <span class="cellx w">4</span><span class="cellx w">4</span><span class="cellx l">4</span><span class="cellx l">6</span><span class="cellx w">4</span><span class="cellx m">4</span>
+        </div>
+        <h3>Barajar el quipu</h3>
+        <p>Barajamos los valores del propio quipu, con las mismas cuerdas, colores y vacíos. Si gana al azar, es un registro ordenado.</p>
+      </div>
+      <div class="step key rv" style="--d:550">
+        <i class="hang" style="--k:2"></i>
+        <p class="tag">N2 · ¿ES HUÁNUCO?</p>
+        <div class="viz shuf" data-kind="n2">
+          <span class="cellx w" data-p="0">400</span><span class="cellx w" data-p="0">400</span><span class="cellx m" data-p="1">150</span><span class="cellx m" data-p="1">150</span><span class="cellx w" data-p="2">200</span><span class="cellx w" data-p="2">200</span>
+        </div>
+        <h3>Barajar el modelo</h3>
+        <p>Barajamos el orden de los servicios del modelo, con los pares juntos. Si el orden real gana a sus señuelos, la afinidad es con Huánuco.</p>
+      </div>
+    </div>
+  </div>
+  <div class="funnel rv" style="--d:900">
+    <div><span class="n"><span class="count" data-count="575">575</span></span><span>registros alineados</span></div>
+    <b class="arrow"></b>
+    <div><span class="n"><span class="count" data-count="24">24</span></span><span>con p N1 &lt; 0.01</span></div>
+    <b class="arrow"></b>
+    <div class="win5"><span class="n"><span class="count" data-count="5">5</span></span><span>pasan N1 y N2</span></div>
+  </div>
+  <div class="speaker-notes">El motor alinea el modelo con cada quipu, cuerda por cuerda. Después hace dos preguntas. N1 es la prueba clásica: ¿el orden de los valores es casual? Pero N1 premia a cualquier quipu ordenado. Por eso agregamos N2: dejamos el quipu real y barajamos el orden de los servicios del modelo, con los pares juntos. Solo si el orden de Huánuco gana a sus señuelos, el parecido es específico. De 575 registros, 24 pasan N1 con p menor a 0.01 y solo 5 pasan ambas.</div>
+</section>
+
+<!-- 5 · Hallazgo -->
+<section class="slide red" data-title="El hallazgo" data-time="1:50 · 35 s">
+  <div class="head">
+    <p class="eyebrow rv">El hallazgo que cambia la lectura</p>
+    <h2 class="rv" style="--d:80">Los tres quipus que pasaban la prueba clásica fallaron la prueba de Huánuco</h2>
+  </div>
+  <div class="hall">
+    <p class="big30 rv" style="--d:200"><span class="three">3</span><span class="arr">→</span><span class="zero">0</span></p>
+    <table class="t">
+      <thead><tr><th>Registro</th><th>Procedencia</th><th class="n">p N1</th><th class="n">p N2</th><th>Veredicto</th></tr></thead>
+      <tbody>
+        <tr style="--r:0"><td class="code">AS066 · KH0079</td><td>museo, Cuzco</td><td class="n">0.0001</td><td class="n">0.140</td><td><span class="verdict">no pasa N2</span></td></tr>
+        <tr style="--r:1"><td class="code">AS090 · KH0103</td><td>Perú</td><td class="n">0.0001</td><td class="n">0.347</td><td><span class="verdict">no pasa N2</span></td></tr>
+        <tr style="--r:2"><td class="code">PE034 · KH0566</td><td>Ocucaje, Ica</td><td class="n">0.0001</td><td class="n">0.234</td><td><span class="verdict">no pasa N2</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="signal rv" style="--d:900">
+    <p class="n"><span class="count" data-count="24">24</span> vs ~6</p>
+    <p>quipus con p N1 &lt; 0.01, cuando el azar daría unos 6. Hay señal. Pero los que sobreviven a la corrección por 575 comparaciones son registros decimales genéricos, no el protocolo de Huánuco. Con una sola prueba habríamos reportado tres falsos hallazgos.</p>
+  </div>
+  <div class="speaker-notes">Este es el corazón del proyecto. Con la prueba clásica, tres quipus salen significativos incluso después de corregir por 575 comparaciones. Un equipo con un solo nulo los habría presentado como hallazgo. Pero ninguno pasa N2: su parecido es el de cualquier registro decimal con repeticiones, no el orden de Huánuco. La calidad del descubrimiento está en separar esas dos cosas.</div>
+</section>
+
+<!-- 6 · Eje 1 -->
+<section class="slide light" data-title="Eje 1 · Forma" data-time="2:25 · 40 s">
+  <div class="head">
+    <p class="eyebrow rv">Eje 1 · Forma del protocolo</p>
+    <h2 class="rv" style="--d:80">Cinco quipus reproducen el orden de Huánuco</h2>
+  </div>
+  <div class="eje1">
+    <div class="match">
+      <h3 class="rv" style="--d:200">UR144 · Valle de Pisco · cuerdas #32–#41</h3>
+      <svg class="quipu" id="qMatch" viewBox="0 0 760 430" aria-label="Fragmento de Huánuco con nudos en las decenas frente a UR144 con los mismos nudos en las unidades"></svg>
+      <div class="ur-card rv" style="--d:1100">
+        <p class="small">Productores (maíz, ají, sal y la <b>coca en 60</b>), cazadores y artesanos, a escala pachaca. Los mismos nudos, una posición más abajo: 10 coincidencias exactas.</p>
+        <p class="ps"><span>p N1 = 0.004</span><span>p N2 = 0.015</span></p>
+      </div>
+    </div>
+    <div class="pchart rv" style="--d:300">
+      <div class="hdr"><span>Registro</span><span>Procedencia</span><span>Escala</span><span class="n">p N1</span><span>p N2 · umbral 0.05</span></div>
+      <div class="row" style="--r:0"><span class="code">UR144</span><span>Valle de Pisco</span><span class="mono">1/10</span><span class="n">0.004</span><span class="track" data-p="0.015"></span></div>
+      <div class="row" style="--r:1"><span class="code">AS138</span><span>Ica</span><span class="mono">1:1</span><span class="n">0.001</span><span class="track" data-p="0.034"></span></div>
+      <div class="row" style="--r:2"><span class="code">UR232</span><span>Huacho</span><span class="mono">1/100</span><span class="n">0.006</span><span class="track" data-p="0.044"></span></div>
+      <div class="row" style="--r:3"><span class="code">UR229</span><span>Ica</span><span class="mono">1/10</span><span class="n">0.001</span><span class="track" data-p="0.003"></span></div>
+      <div class="row" style="--r:4"><span class="code">UR280</span><span>Incahuasi</span><span class="mono">1/10</span><span class="n">0.004</span><span class="track" data-p="0.023"></span></div>
+      <div class="axis" id="pAxis"></div>
+      <p class="small" style="margin-top:22px">Son los únicos que pasan ambas pruebas. Es una prioridad para revisión, no una confirmación.</p>
+    </div>
+  </div>
+  <div class="speaker-notes">De 575 registros, solo cinco pasan las dos pruebas. El más claro es UR144, del valle de Pisco: a escala pachaca, sus cuerdas 32 a 41 repiten la segunda mitad del bloque productivo, incluida la coca en 60 entre cuatros. Son diez coincidencias exactas. Ojo: es evidencia nominal; después de corregir con ambas pruebas a la vez ninguno se confirma. Por eso los presentamos como candidatos priorizados.</div>
+</section>
+
+<!-- 7 · Eje 2 -->
+<section class="slide dark" data-title="Eje 2 · Contabilidad" data-time="3:05 · 35 s">
+  <div class="head">
+    <p class="eyebrow rv">Eje 2 · Contabilidad estatal</p>
+    <h2 class="rv" style="--d:80">Genome encuentra aritmética de archivo, no el orden de Huánuco</h2>
+  </div>
+  <div class="eje2">
+    <div style="display:flex; flex-direction:column; gap:34px">
+      <p class="formula rv" style="--d:200"><span class="t">1.ª</span><span class="op">−</span><span>15</span><span class="op">=</span><span class="t">3.ª</span></p>
+      <svg class="quipu" id="qTriads" viewBox="0 0 800 330" aria-label="22 grupos de tres cuerdas; en 14 la primera menos 15 da la tercera"></svg>
+      <p class="lead" style="font-size:28px">En <b class="hl"><span class="count" data-count="14">14</span> de 22</b> grupos de tres de QU0488 (Inkawasi) se cumple la regla. Seis fichas de Inkawasi pasan la corrección por 31 pruebas; con un nulo circular, ninguna.</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:30px">
+      <div class="ranklist rv" style="--d:400">
+        <div class="r hdr"><span>#</span><span>Ficha</span><span>Archivo</span><span>N1</span><span>N2</span></div>
+        <div class="r"><span class="pos">1</span><span class="code">QU0488</span><span>Inkawasi</span><span class="pill no">no</span><span class="pill no">no</span></div>
+        <div class="r"><span class="pos">2</span><span class="code">QU0168</span><span>Pachacamac</span><span class="pill no">no</span><span class="pill no">no</span></div>
+        <div class="r"><span class="pos">3</span><span class="code">QU0072</span><span>—</span><span class="pill no">no</span><span class="pill no">no</span></div>
+        <div class="r"><span class="pos">4</span><span class="code">QU0160</span><span>Ocucaje</span><span class="pill no">no</span><span class="pill no">no</span></div>
+        <div class="r"><span class="pos">5</span><span class="code">QU0098</span><span>Huacho</span><span class="pill ok">pasa</span><span class="pill no">no</span></div>
+      </div>
+      <p class="converge rv" style="--d:700">Miden cosas distintas y no comparten piezas, pero coinciden en los archivos: <b class="hl">Incahuasi</b> y <b class="hl">Huacho</b> aparecen en ambos ejes.</p>
+    </div>
+  </div>
+  <div class="speaker-notes">El segundo eje viene del motor Genome de nuestro equipo: busca la contabilidad estatal y recupera aritmética documentada en Inkawasi: en 14 de 22 grupos de tres, la primera cuerda menos 15 da la tercera. Aplicamos nuestras dos pruebas a su top 5: ninguno reproduce el orden de Huánuco; solo QU0098 pasa N1. No es una contradicción, son preguntas distintas: forma del protocolo frente a operación contable. Y convergen en el mismo tipo de archivo: Incahuasi y Huacho aparecen en los dos ejes.</div>
+</section>
+
+<!-- 8 · La herramienta (capturas pendientes) -->
+<section class="slide dark" data-title="La herramienta" data-time="3:40 · 25 s">
+  <div class="head">
+    <p class="eyebrow rv">La herramienta</p>
+    <h2 class="rv" style="--d:80">Del ranking a la cuerda, en tres clics</h2>
+  </div>
+  <div class="demo">
+    <div class="win rv" style="--d:250">
+      <div class="win-bar"><i></i><i></i><i></i><span>huaranga · ranking</span></div>
+      <div class="win-body"><div class="pending"><b>Captura del ranking</b><span>pendiente · web/app/ranking</span></div></div>
+    </div>
+    <div class="demo-side">
+      <div class="win rv" style="--d:400">
+        <div class="win-bar"><i></i><i></i><i></i><span>huaranga · ficha</span></div>
+        <div class="win-body"><div class="pending"><b>Ficha cuerda por cuerda</b><span>pendiente · web/app/ficha</span></div></div>
+      </div>
+      <div class="win rv" style="--d:550">
+        <div class="win-bar"><i></i><i></i><i></i><span>huaranga · laboratorio</span></div>
+        <div class="win-body"><div class="pending"><b>Laboratorio de nulos</b><span>pendiente · web/app/laboratorio</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="feat rv" style="--d:700"><span>Ranking por método</span><span>Evidencia cuerda por cuerda</span><span>Corte entre 5.º y 6.º</span><span>Pesos ajustables</span><span>Funciona sin conexión</span></div>
+  <div class="speaker-notes">[Completar cuando estén las capturas.] Esta es la herramienta: el ranking de cada método, la ficha de cada quipu con la evidencia cuerda por cuerda y el laboratorio donde se ven las réplicas del modelo nulo. Funciona sin servidor ni conexión.</div>
+</section>
+
+<!-- 9 · Validación -->
+<section class="slide light" data-title="Validación" data-time="4:05 · 30 s">
+  <div class="head">
+    <p class="eyebrow rv">¿No es casualidad?</p>
+    <h2 class="rv" style="--d:80">El detector encuentra lo que debe y no inventa lo que no hay</h2>
+  </div>
+  <div class="vals">
+    <div class="val rv" style="--d:200"><p class="n"><span class="count" data-count="6">6</span><small>/6</small></p><h3>Controles positivos</h3><p>Huánuco sintético detectado con p ≤ 0.001 en N1 y N2, a 1:1 y 1/10, con 40 % de ruido y 20 % sin dato.</p></div>
+    <div class="val rv" style="--d:350"><p class="n"><span class="count" data-count="5" data-dec="1">5,0</span><small>%</small></p><h3>Falsos positivos</h3><p>Con valores barajados, 5,0 % da p N1 ≤ 0.05 y 3,3 % p N2 ≤ 0.05. Lo esperado es 5 %: los nulos están calibrados.</p></div>
+    <div class="val rv" style="--d:500"><p class="n"><span class="count" data-count="7">7</span><small>/7</small></p><h3>Variantes de pesos</h3><p>Quitar pares, color o grupos, o cambiar tolerancias, mantiene el mismo top 5 dentro de su nivel de evidencia.</p></div>
+  </div>
+  <div class="hidden-q rv" style="--d:600">
+    <svg class="quipu" id="q395" viewBox="0 0 1664 200" aria-label="Esquema: un Huánuco sintético de 23 cuerdas escondido en un quipu real de 395 cuerdas"></svg>
+    <p class="small">Un Huánuco sintético de 23 cuerdas <b style="color:var(--cochinilla)">(en rojo)</b>, escondido en un quipu real de 395 cuerdas: el detector lo encuentra.</p>
+  </div>
+  <p class="foot-mono rv" style="--d:800"><span>42 tests</span><span>resultados deterministas con semilla</span><span>SHA-256 de la base</span><span>KH0002 reproduce la guía oficial (31 cuerdas)</span></p>
+  <div class="speaker-notes">[Versión de 3 min: saltar esta lámina.] Para confiar en un detector hay que ver que encuentra lo que debe. Escondimos versiones de Huánuco con ruido y datos faltantes, incluso dentro de un quipu real de 395 cuerdas: las encontró todas. Con datos barajados, la tasa de falsos positivos es la esperada. Y el top 5 no depende de nuestros pesos.</div>
+</section>
+
+<!-- 10 · Límites -->
+<section class="slide alt" data-title="Transparencia" data-time="4:35 · 20 s">
+  <div class="head">
+    <p class="eyebrow rv">Transparencia</p>
+    <h2 class="rv" style="--d:80">Qué afirmamos y qué no</h2>
+  </div>
+  <div class="lim rv" style="--d:200">
+    <div class="yes">
+      <h3>Afirmamos</h3>
+      <ul>
+        <li style="--r:0"><span>Hay señal: <b>24 quipus</b> frente a unos 6 esperados por azar.</span></li>
+        <li style="--r:1"><span><b>Cinco candidatos priorizados</b>, con evidencia cuerda por cuerda.</span></li>
+        <li style="--r:2"><span>El parecido genérico se separa del específico con <b>N2</b>.</span></li>
+      </ul>
+      <p class="cap">cuerda anudada = dato registrado</p>
+    </div>
+    <div class="no">
+      <h3>No afirmamos</h3>
+      <ul>
+        <li style="--r:0"><span>Que registren <b>los mismos servicios</b> que Huánuco.</span></li>
+        <li style="--r:1"><span>Una <b>confirmación</b>: ninguno sobrevive a la corrección con ambas pruebas a la vez.</span></li>
+        <li style="--r:2"><span>Un <b>modelo cerrado</b>: el bloque B suma 1 380 en el dibujo y 1 500 en la lámina.</span></li>
+      </ul>
+      <p class="cap">cuerda sin nudos ≠ cero</p>
+    </div>
+  </div>
+  <div class="speaker-notes">[Versión de 3 min: saltar esta lámina.] Somos explícitos sobre el alcance. Afirmamos que hay señal y que separamos lo genérico de lo específico. No afirmamos que estos quipus registren los mismos servicios, ni que estén confirmados: con ambas pruebas a la vez y 575 comparaciones, ninguno sobrevive. Son candidatos priorizados para un arqueólogo.</div>
+</section>
+
+<!-- 11 · Cierre -->
+<section class="slide dark s-end" data-title="Cierre" data-time="4:55 · 15 s">
+  <svg class="quipu" id="qEnd" viewBox="0 0 700 500" aria-hidden="true"></svg>
+  <div class="head">
+    <p class="eyebrow rv">Resultado</p>
+    <h2 class="rv" style="--d:80">Candidatos priorizados para el arqueólogo, con la prueba de que no son azar</h2>
+  </div>
+  <div class="links">
+    <div class="rv" style="--d:300"><h3>Código</h3><p class="mono">github.com/Seb0401/huaranga</p><p>Licencia MIT · declaración de uso de IA en el README</p></div>
+    <div class="rv" style="--d:420"><h3>Demo</h3><p>demo/index.html, sin conexión · app/app.py (Streamlit) · [URL desplegada]</p></div>
+    <div class="rv" style="--d:540"><h3>Reproducir</h3><p class="mono">python -m huaranga.motor.run</p><p class="mono">python -m huaranga.motor.validate</p></div>
+  </div>
+  <div class="thanks rv" style="--d:700"><p>Gracias</p><p class="small">[Integrantes del equipo]</p></div>
+  <div class="speaker-notes">En resumen: tenemos descubrimientos que resisten dos pruebas contra el azar, y sabemos decir cuáles no las resisten. Todo es reproducible con un comando. Gracias; con gusto mostramos la ficha de cualquier quipu en vivo.</div>
+</section>
+
+<div class="tx" id="tx" aria-hidden="true"></div>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="notes" id="notes"></div>
+<div class="hud" id="hud">
+  <button type="button" id="prev" aria-label="Lámina anterior">←</button>
+  <span id="counter">01 / 11</span>
+  <button type="button" id="next" aria-label="Lámina siguiente">→</button>
+  <button type="button" id="notesBtn" aria-label="Notas del expositor (N)">N</button>
+  <button type="button" id="fsBtn" aria-label="Pantalla completa (F)">⛶</button>
+</div>
+
+<script>
+(() => {
+const stage = document.getElementById('stage')
+const slides = [...document.querySelectorAll('.slide')]
+const tx = document.getElementById('tx')
+const notes = document.getElementById('notes')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const SVG = 'http://www.w3.org/2000/svg'
+const D = 1700, SWAP = 850
+
+function fit() { stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080)) }
+addEventListener('resize', fit); fit()
+
+/* ================= Quipus: nudos decimales (convención de Ascher) ================= */
+const COL = { W: 'var(--W)', LB: 'var(--LB)', MB: 'var(--MB)', WMB: 'var(--W)' }
+const MODEL = [
+  [400,'W','A'],[400,'WMB','A'],[150,'MB','A'],[150,'MB','A'],[200,'W','A'],[200,'W','A'],
+  [120,'W','B'],[60,'W','B'],[120,'W','B'],[60,'W','B'],[400,'LB','B'],[40,'LB','B'],[240,'W','B'],[40,'LB','B'],
+  [40,'LB','B'],[40,'LB','B'],[60,'LB','B'],[40,'W','B'],[40,'LB','B'],[40,'LB','B'],[40,'LB','B'],
+  [500,'W','C'],[500,'WMB','C'],
+]
+const s = (tag, attrs, parent, text) => {
+  const n = document.createElementNS(SVG, tag)
+  for (const k in attrs) n.setAttribute(k, attrs[k])
+  if (text != null) n.textContent = text
+  parent && parent.append(n)
+  return n
+}
+// Dibuja una cuerda torcida con nudos simples (centenas, decenas) y un nudo largo (unidades).
+function knot(p, cx, cy, fill, i, k) {
+  const g = s('g', { class: 'q-knot', style: `--i:${i};--k:${k}` }, p)
+  s('ellipse', { cx, cy: cy + 3, rx: 11.5, ry: 9, fill: 'rgba(0,0,0,.22)' }, g)
+  s('ellipse', { cx, cy, rx: 11, ry: 9.2, fill, stroke: 'var(--knot)', 'stroke-width': 2.2 }, g)
+  const d = `M${cx - 10} ${cy - 4} C${cx - 3} ${cy - 11} ${cx + 3} ${cy + 11} ${cx + 10} ${cy + 4}`
+  s('path', { d, fill: 'none', stroke: 'var(--knot)', 'stroke-width': 7.5, 'stroke-linecap': 'round' }, g)
+  s('path', { d, fill: 'none', stroke: fill, 'stroke-width': 4.4, 'stroke-linecap': 'round' }, g)
+  s('ellipse', { cx: cx - 4.5, cy: cy - 5, rx: 3, ry: 1.5, fill: 'rgba(255,255,255,.6)' }, g)
+}
+function longKnot(p, cx, cy, n, fill, i) {
+  const g = s('g', { class: 'q-knot', style: `--i:${i}` }, p)
+  const step = 8.5, h = n * step + 8, top = cy - h / 2
+  s('rect', { x: cx - 11, y: top + 3, width: 23, height: h, rx: 10, fill: 'rgba(0,0,0,.22)' }, g)
+  for (let t = 0; t < n; t++) {
+    const yy = top + 6 + t * step
+    s('ellipse', { cx, cy: yy, rx: 11, ry: 5.8, transform: `rotate(-20 ${cx} ${yy})`, fill, stroke: 'var(--knot)', 'stroke-width': 2 }, g)
+  }
+  s('ellipse', { cx: cx - 5, cy: top + 6, rx: 2.6, ry: 1.4, fill: 'rgba(255,255,255,.55)' }, g)
+}
+function figureEight(p, cx, cy, fill, i) {
+  const g = s('g', { class: 'q-knot', style: `--i:${i}` }, p)
+  s('ellipse', { cx, cy: cy - 6, rx: 9, ry: 7, fill, stroke: 'var(--knot)', 'stroke-width': 2 }, g)
+  s('ellipse', { cx, cy: cy + 6, rx: 9, ry: 7, fill, stroke: 'var(--knot)', 'stroke-width': 2 }, g)
+  s('path', { d: `M${cx - 8} ${cy - 10} L${cx + 8} ${cy + 10}`, stroke: 'var(--knot)', 'stroke-width': 2 }, g)
+}
+function cord(parent, x, top, len, v, c, i, bands, sway, color) {
+  const g = s('g', { transform: `translate(${x} ${top}) rotate(${sway})` }, parent)
+  const d = s('g', { class: 'q-drop', style: `--i:${i}` }, g)
+  const col = color || COL[c]
+  const bend = (((i * 53) % 9) - 4) * 1.3
+  const X = y => bend * (y / len) ** 2
+  const path = `M0 0 Q0 ${len / 2} ${bend} ${len}`
+  const P = attrs => s('path', { d: path, fill: 'none', 'stroke-linecap': 'round', ...attrs }, d)
+  P({ stroke: 'var(--cord-edge)', 'stroke-width': 14 })
+  P({ stroke: col, 'stroke-width': 10 })
+  if (c === 'WMB') P({ stroke: 'var(--MB)', 'stroke-width': 10, 'stroke-dasharray': '8 8', 'stroke-linecap': 'butt' })
+  P({ stroke: 'url(#ply)', 'stroke-width': 10 })
+  const fill = c === 'WMB' ? 'var(--W)' : col
+  const digits = [Math.floor(v / 100) % 10, Math.floor(v / 10) % 10, v % 10]
+  let k = 0
+  digits.forEach((n, b) => {
+    if (!n || bands[b] == null) return
+    const y = bands[b]
+    if (b < 2) { for (let j = 0; j < n; j++) { const yy = y + (j - (n - 1) / 2) * 19; knot(d, X(yy), yy, fill, i, k++) } }
+    else if (n === 1) figureEight(d, X(y), y, fill, i)
+    else longKnot(d, X(y), y, n, fill, i)
+  })
+  return g
+}
+function primary(svg, x1, x2, y, color = 'var(--W)') {
+  const p = s('g', {}, svg)
+  s('line', { x1, x2, y1: y + 3, y2: y + 3, stroke: 'rgba(0,0,0,.25)', 'stroke-width': 18, 'stroke-linecap': 'round', class: 'q-fade', style: '--i:0' }, p)
+  s('line', { class: 'q-mainline', x1, x2, y1: y, y2: y, stroke: color, 'stroke-width': 16, 'stroke-linecap': 'round', 'stroke-dasharray': 2200 }, p)
+  s('line', { x1, x2, y1: y, y2: y, stroke: 'url(#ply)', 'stroke-width': 16, class: 'q-fade', style: '--i:0' }, p)
+  return p
+}
+function layout(cords, x0, gap, ggap) {
+  let x = x0, prev = null
+  return cords.map(([v, c, gr]) => { if (prev && gr !== prev) x += ggap; prev = gr; const r = x; x += gap; return r })
+}
+
+// Portada
+;(() => {
+  const svg = document.getElementById('qCover')
+  const xs = layout(MODEL, 300, 56, 110)
+  primary(svg, 150, 1790, 34)
+  const lens = [360, 372, 340, 352, 366, 344, 330, 352, 338, 356, 380, 334, 362, 340, 350, 336, 358, 342, 348, 336, 354, 400, 410]
+  MODEL.forEach(([v, c], i) => cord(svg, xs[i], 40, lens[i], v, c, i, [120, 220, 320], ((i * 37) % 7 - 3) * .35))
+  // borla del extremo
+  for (let t = 0; t < 5; t++) s('line', { class: 'q-fade', style: '--i:2', x1: 1790, y1: 34, x2: 1810 + t * 9, y2: 120 + t * 10, stroke: 'var(--W)', 'stroke-width': 5, 'stroke-linecap': 'round' }, svg)
+})()
+
+// Modelo con valores, bandas decimales y bloques
+;(() => {
+  const svg = document.getElementById('qModel')
+  const xs = layout(MODEL, 230, 54, 100)
+  const bands = [96, 186, 276]
+  ;['centenas', 'decenas', 'unidades'].forEach((t, b) => {
+    s('line', { x1: 0, x2: 1664, y1: 26 + bands[b], y2: 26 + bands[b], stroke: 'var(--line-l)', 'stroke-width': 2, 'stroke-dasharray': '6 8' }, svg)
+    s('text', { class: 'q-band', x: 0, y: 26 + bands[b] - 10, fill: 'var(--gris)' }, svg, t)
+  })
+  primary(svg, 180, 1640, 20, 'var(--MB)')
+  MODEL.forEach(([v, c], i) => {
+    cord(svg, xs[i], 26, 330, v, c, i, bands, 0)
+    s('text', { class: 'q-val q-fade', style: `--i:${i * .3}`, x: xs[i], y: 400, fill: 'var(--tinta)' }, svg, v)
+  })
+  const groups = [['A', 'Estatal I', '1 500', 0, 5], ['B', '6 categorías productivas', '1 380*', 6, 20], ['C', 'Guerra y local', '1 000', 21, 22]]
+  groups.forEach(([g, name, tot, a, b], k) => {
+    const x1 = xs[a] - 14, x2 = xs[b] + 14
+    const gg = s('g', { class: 'q-fade', style: `--i:${4 + k}` }, svg)
+    s('path', { d: `M${x1} 428 v12 H${x2} v-12`, fill: 'none', stroke: 'var(--cochinilla)', 'stroke-width': 3 }, gg)
+    const end = k === 2, tx0 = end ? x2 : x1, anchor = end ? 'end' : 'start'
+    s('text', { class: 'q-glabel', x: tx0, y: 486, fill: 'var(--tinta)', 'text-anchor': anchor }, gg, `${g} · ${name}`)
+    s('text', { class: 'q-gsub', x: tx0, y: 520, fill: 'var(--cochinilla)', 'text-anchor': anchor }, gg, `Σ ${tot}`)
+  })
+})()
+
+// Escala: el mismo reparto a 1:1 y 1/10
+;(() => {
+  const svg = document.getElementById('qScale')
+  const A = [[400,'W'],[400,'WMB'],[150,'MB'],[150,'MB'],[200,'W'],[200,'W']]
+  const bands = [150, 270, 390]
+  ;['centenas', 'decenas', 'unidades'].forEach((t, b) => {
+    s('line', { x1: 0, x2: 880, y1: 60 + bands[b], y2: 60 + bands[b], stroke: 'var(--line-l)', 'stroke-width': 2, 'stroke-dasharray': '6 8' }, svg)
+    s('text', { class: 'q-band', x: 0, y: 60 + bands[b] - 12, fill: 'var(--gris)' }, svg, t)
+  })
+  const blocks = [[190, 1, 'Huaranga · 1:1'], [570, 10, 'Pachaca · 1/10']]
+  blocks.forEach(([x0, div, label], bi) => {
+    s('text', { class: 'q-glabel', x: x0 - 20, y: 28, fill: bi ? 'var(--cochinilla)' : 'var(--tinta)' }, svg, label)
+    primary(svg, x0 - 20, x0 + 5 * 50 + 20, 54, 'var(--MB)')
+    A.forEach(([v, c], i) => {
+      const val = v / div
+      cord(svg, x0 + i * 50, 60, 470, val, c, i + bi * 8, bands, 0)
+      s('text', { class: 'q-val q-fade', style: `--i:${i + bi * 6}`, x: x0 + i * 50, y: 566, fill: bi ? 'var(--cochinilla)' : 'var(--tinta)' }, svg, val)
+    })
+  })
+  const ar = s('g', { class: 'q-fade', style: '--i:10' }, svg)
+  s('path', { d: 'M470 250 q 40 -30 80 0', fill: 'none', stroke: 'var(--cochinilla)', 'stroke-width': 4, 'marker-end': 'url(#ah)' }, ar)
+  s('text', { class: 'q-glabel', x: 510, y: 222, 'text-anchor': 'middle', fill: 'var(--cochinilla)' }, ar, '÷10')
+  const defs = s('defs', {}, svg)
+  const m = s('marker', { id: 'ah', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs)
+  s('path', { d: 'M0 0 L10 5 L0 10z', fill: 'var(--cochinilla)' }, m)
+})()
+
+// Cierre: quipu grande colgando a la derecha
+;(() => {
+  const svg = document.getElementById('qEnd')
+  primary(svg, 10, 690, 24)
+  const vals = [[400,'W'],[400,'WMB'],[150,'MB'],[150,'MB'],[200,'W'],[200,'W'],[40,'LB'],[60,'LB'],[40,'LB'],[240,'W'],[40,'LB'],[500,'W'],[500,'WMB']]
+  const lens = [380, 410, 360, 392, 420, 370, 350, 386, 362, 404, 356, 440, 460]
+  vals.forEach(([v, c], i) => cord(svg, 40 + i * 52, 30, lens[i], v, c, i, [110, 215, 320], ((i * 5) % 5 - 2) * .6))
+})()
+
+// Eje 1: barras de p N2 a escala (0 a 0.06)
+;(() => {
+  const W = 200, MAX = 0.06
+  document.querySelectorAll('.track').forEach(t => {
+    const p = Number(t.dataset.p)
+    t.style.setProperty('--r', t.parentElement.style.getPropertyValue('--r'))
+    t.innerHTML = `<i class="bar" style="width:${(p / MAX) * W}px"></i><span class="pv" style="left:${W + 6}px">${p.toFixed(3)}</span><i class="thr" style="left:${(0.05 / MAX) * W}px"></i>`
+  })
+  const ax = document.getElementById('pAxis')
+  ;[0, 0.02, 0.05].forEach(v => { const sp = document.createElement('span'); sp.style.left = `${(v / MAX) * W}px`; sp.textContent = v === 0 ? '0' : v === 0.05 ? '0.05 umbral' : String(v); ax.append(sp) })
+})()
+
+// Eje 1: el mismo reparto, nudos en decenas (Huánuco) y en unidades (UR144)
+;(() => {
+  const svg = document.getElementById('qMatch')
+  const bands = [null, 120, 250]
+  ;[['decenas', 120], ['unidades', 250]].forEach(([t, y]) => {
+    s('line', { x1: 0, x2: 760, y1: 42 + y, y2: 42 + y, stroke: 'var(--line-l)', 'stroke-width': 2, 'stroke-dasharray': '6 8' }, svg)
+    s('text', { class: 'q-band', x: 0, y: 42 + y - 12, fill: 'var(--gris)' }, svg, t)
+  })
+  const H = [[40, 'LB'], [40, 'LB'], [40, 'LB'], [60, 'LB'], [40, 'W'], [40, 'LB'], [40, 'LB'], [40, 'LB']]
+  const frag = (x0, div, label, color, base, tone) => {
+    s('text', { class: 'q-glabel', x: x0 - 16, y: 22, fill: tone }, svg, label)
+    primary(svg, x0 - 16, x0 + 7 * 36 + 16, 38, 'var(--MB)')
+    H.forEach(([v, c], i) => {
+      const val = v / div
+      cord(svg, x0 + i * 36, 42, 300, val, c, base + i, bands, 0, color)
+      s('text', { class: 'q-val q-fade', style: `--i:${base + i}`, x: x0 + i * 36, y: 378, fill: val === 60 || val === 6 ? 'var(--cochinilla)' : 'var(--tinta)', 'font-weight': 700 }, svg, val)
+    })
+  }
+  frag(150, 1, 'Huánuco', null, 0, 'var(--tinta)')
+  frag(480, 10, 'UR144 ×10', 'var(--anil-3)', 9, 'var(--cochinilla)')
+  const ar = s('g', { class: 'q-fade', style: '--i:14' }, svg)
+  s('text', { class: 'q-gsub', x: 455, y: 422, 'text-anchor': 'middle', fill: 'var(--cochinilla)' }, ar, '÷10 · los nudos bajan de decenas a unidades')
+})()
+
+// Eje 2: 22 grupos de tres cuerdas; 14 cumplen (el conteo es real, la posición es ilustrativa)
+;(() => {
+  const svg = document.getElementById('qTriads')
+  const HITS = new Set([0, 1, 3, 4, 5, 7, 8, 10, 12, 13, 15, 17, 18, 20])
+  for (let row = 0; row < 2; row++) {
+    const y0 = 16 + row * 166
+    s('line', { x1: 6, x2: 794, y1: y0 + 3, y2: y0 + 3, stroke: 'rgba(0,0,0,.3)', 'stroke-width': 11, 'stroke-linecap': 'round' }, svg)
+    s('line', { class: 'q-mainline', x1: 6, x2: 794, y1: y0, y2: y0, stroke: 'var(--W)', 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-dasharray': 2200 }, svg)
+    s('line', { x1: 6, x2: 794, y1: y0, y2: y0, stroke: 'url(#ply)', 'stroke-width': 10 }, svg)
+  }
+  for (let g = 0; g < 22; g++) {
+    const x0 = 26 + (g % 11) * 71, y0 = 16 + Math.floor(g / 11) * 166
+    const hit = HITS.has(g)
+    ;[0, 15, 30].forEach((dx, j) => {
+      const gg = s('g', { transform: `translate(${x0 + dx} ${y0 + 4})` }, svg)
+      const d = s('g', { class: 'q-drop', style: `--i:${g}` }, gg)
+      const len = [104, 88, 96][j]
+      s('line', { x1: 0, y1: 0, x2: 0, y2: len, stroke: 'rgba(0,0,0,.35)', 'stroke-width': 10, 'stroke-linecap': 'round' }, d)
+      s('line', { x1: 0, y1: 0, x2: 0, y2: len, stroke: hit ? 'var(--qolle)' : 'var(--anil-3)', 'stroke-width': 7, 'stroke-linecap': 'round' }, d)
+      s('line', { x1: 0, y1: 0, x2: 0, y2: len, stroke: 'url(#ply)', 'stroke-width': 7 }, d)
+    })
+    if (hit) s('text', { class: 'q-val q-fade', style: `--i:${g * .4 + 6}`, x: x0 + 15, y: y0 + 140, fill: 'var(--qolle)', 'font-weight': 700 }, svg, '✓')
+  }
+})()
+
+// Validación: esquema de un quipu de 395 cuerdas con el modelo escondido
+;(() => {
+  const svg = document.getElementById('q395')
+  let seed = 11
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const A = 212, B = 235
+  s('line', { x1: 2, x2: 1662, y1: 10, y2: 10, stroke: 'var(--MB)', 'stroke-width': 9, 'stroke-linecap': 'round' }, svg)
+  for (let i = 0; i < 395; i++) {
+    const x = 6 + i * 4.2, hid = i >= A && i < B, r = rnd()
+    const h = hid ? 110 + rnd() * 40 : 60 + rnd() * 110
+    s('line', { class: hid ? 'h395' : '', x1: x, x2: x, y1: 12, y2: 12 + h, 'stroke-linecap': 'round', 'stroke-width': 2.8,
+      stroke: hid ? 'var(--cochinilla)' : r < .45 ? 'var(--LB)' : r < .8 ? 'var(--MB)' : '#b9ad94' }, svg)
+  }
+  const cx = 6 + (A + 11) * 4.2
+  const lens = s('g', { class: 'lens' }, svg)
+  s('circle', { cx, cy: 92, r: 76, fill: 'rgba(231,228,220,.25)', stroke: 'var(--tinta)', 'stroke-width': 6 }, lens)
+  s('line', { x1: cx + 54, y1: 146, x2: cx + 84, y2: 188, stroke: 'var(--tinta)', 'stroke-width': 12, 'stroke-linecap': 'round' }, lens)
+})()
+
+/* ================= Barajado en vivo (lámina 4) ================= */
+const shufs = [...document.querySelectorAll('.shuf')]
+function placeShuf(box, order) {
+  const items = [...box.children]
+  const W = box.clientWidth || 470, cw = 58, gap = 12
+  const total = items.length * cw + (items.length - 1) * gap
+  const x0 = (W - total) / 2
+  order.forEach((idx, slot) => { items[idx].style.left = `${x0 + slot * (cw + gap)}px` })
+}
+function shuffled(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+function tickShuf() {
+  shufs.forEach(box => {
+    const n = box.children.length
+    if (box.dataset.kind === 'n2') {
+      const pairs = shuffled(n / 2)
+      placeShuf(box, pairs.flatMap(p => [p * 2, p * 2 + 1]))
+    } else placeShuf(box, shuffled(n))
+  })
+}
+let shufTimer
+function startShuf() { shufs.forEach(b => placeShuf(b, [...Array(b.children.length).keys()])); clearInterval(shufTimer); if (!reduced) shufTimer = setInterval(tickShuf, 1500) }
+
+/* ================= Escenas de transición ================= */
+let timers = [], anims = []
+const el = (tag, cls, parent = tx, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; parent.append(n); return n }
+const later = (fn, ms) => timers.push(setTimeout(fn, ms))
+// Fases en ms: entra entre a y b, cubre hasta c, sale entre c y d.
+function phase(node, from, mid, to, a, b, c, d, ease = 'cubic-bezier(.7,0,.3,1)') {
+  const o = x => Math.min(1, Math.max(0, x / D))
+  const f = [
+    { ...from, offset: 0 }, { ...from, offset: o(a), easing: ease }, { ...mid, offset: o(b) },
+    { ...mid, offset: o(c), easing: ease }, { ...to, offset: o(d) }, { ...to, offset: 1 },
+  ]
+  anims.push(node.animate(f, { duration: D, fill: 'both' }))
+}
+const R = (a, b) => a + Math.random() * (b - a)
+const CORDC = ['var(--W)', 'var(--LB)', 'var(--MB)', 'var(--W)', '#5e3a22', 'var(--LB)', 'var(--anil-3)']
+
+const scenes = {
+  // 1→2 Las cuerdas caen desde una cuerda principal y cubren la pantalla.
+  cuerdas() {
+    el('div', 'full').style.background = 'var(--anil)'
+    tx.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1, offset: .4 }, { opacity: 1, offset: .62 }, { opacity: 0, offset: .7 }], { duration: D, fill: 'both' })
+    const n = 40, w = 48
+    for (let i = 0; i < n; i++) {
+      const c = el('div', 'tx-cord')
+      Object.assign(c.style, { left: `${i * w}px`, width: `${w + 1}px`, backgroundColor: CORDC[(i * 3 + (i >> 2)) % CORDC.length] })
+      const k = 1 + (i % 3)
+      for (let j = 0; j < k; j++) { const kn = el('i', j === k - 1 && i % 2 ? 'long' : '', c); kn.style.top = `${180 + j * 34 + (i % 4) * 90 + (j === k - 1 ? 260 : 0)}px` }
+      const dl = Math.abs(i - n / 2) * 11
+      phase(c, { transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }, { transform: 'translateY(-104%)' }, 60 + dl, 700, 980 + dl * .6, 1480 + dl * .8)
+    }
+    const p = el('div', 'tx-primary')
+    phase(p, { transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }, { transform: 'translateY(-80px)' }, 0, 360, 1020, 1400)
+  },
+  // 2→3 Zoom decimal: huaranga, pachaca, chunka.
+  decimal() {
+    const planes = [['var(--anil)', 'var(--algodon)', '1 000', 'huaranga'], ['var(--qolle)', 'var(--tinta)', '100', 'pachaca'], ['var(--algodon-2)', 'var(--tinta)', '10', 'chunka']]
+    planes.forEach(([bg, fg, n, w], k) => {
+      const pl = el('div', 'full')
+      pl.style.background = bg
+      const lb = el('div', 'tx-label', pl, `${n}<small>${w}</small>`)
+      lb.style.color = fg
+      lb.style.fontSize = '220px'
+      const a = k * 210, b = a + 380
+      const out = k === 2 ? [1060, 1560] : [1000, 1001]
+      phase(pl, { clipPath: 'inset(50% 50% 50% 50% round 40px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', opacity: 0 }, a, b, out[0], out[1])
+      phase(lb, { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }, a + 80, b, k === 2 ? 1000 : a + 420, k === 2 ? 1400 : a + 560)
+    })
+  },
+  // 3→4 Alineamiento: filas de valores se deslizan y encajan; las coincidencias se encienden.
+  alinear() {
+    el('div', 'full').style.background = 'var(--anil)'
+    phase(tx.lastChild, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, 400, 600, 1050, 1300)
+    const seqs = [[400,400,150,150,200,200,120,60,120,60,400,40,240,40,40,40,60], [40,40,15,15,20,20,12,6,12,6,40,4,24,4,4,4,6], [4,4,4,6,4,4,4,4,2,4,4,6,4,4,4,4,4]]
+    for (let r = 0; r < 9; r++) {
+      const row = el('div', 'tx-row')
+      row.style.top = `${r * 120}px`
+      row.style.background = r % 2 ? 'var(--anil)' : 'var(--anil-2)'
+      const seq = seqs[r % 3]
+      row.innerHTML = seq.map((v, i) => `<span class="${(i + r * 2) % 5 === 0 ? 'hit' : ''}">${v}</span>`).join('')
+      const dir = r % 2 ? 1 : -1
+      phase(row, { transform: `translateX(${dir * 105}%)` }, { transform: 'translateX(0)' }, { transform: `translateX(${-dir * 105}%)` }, r * 28, 640 + r * 10, 1000 + r * 20, 1520 + r * 20)
+    }
+    const chip = el('div', 'tx-chip', tx, 'alineamiento local · 4 escalas')
+    phase(chip, { opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.9)' }, 450, 650, 1000, 1150, 'cubic-bezier(.3,1.4,.5,1)')
+  },
+  // 4→5 Azar: baldosas con dígitos que se barajan; debajo aparece la cochinilla del hallazgo.
+  azar() {
+    const red = el('div', 'full'); red.style.background = 'var(--cochinilla)'
+    phase(red, { opacity: 0 }, { opacity: 1 }, { opacity: 1 }, 700, 720, 1700, 1700)
+    const tiles = []
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 12; c++) {
+      const t = el('div', 'tx-tile', tx, String(Math.floor(R(0, 10))))
+      Object.assign(t.style, { left: `${c * 160}px`, top: `${r * 155}px` })
+      const dl = (r + c) * 22
+      phase(t, { transform: 'perspective(900px) rotateX(-90deg)', opacity: 0 }, { transform: 'perspective(900px) rotateX(0)', opacity: 1 }, { transform: 'perspective(900px) scale(0) rotate(20deg)', opacity: 0 }, dl, 380 + dl, 1000 + R(0, 260), 1360 + R(0, 300), 'cubic-bezier(.5,0,.2,1)')
+      tiles.push(t)
+    }
+    const iv = setInterval(() => tiles.forEach(t => { t.textContent = Math.floor(R(0, 10)); t.classList.toggle('hot', Math.random() < .06) }), 80)
+    timers.push(iv)
+    const chip = el('div', 'tx-chip', tx, '999 réplicas al azar')
+    phase(chip, { opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.2)' }, 300, 520, 1000, 1200, 'cubic-bezier(.3,1.4,.5,1)')
+    later(() => { chip.textContent = 'N1 ✓   N2 ✗' }, 800)
+  },
+  // 5→6 Un nudo largo se anuda en el centro y su iris abre la siguiente lámina.
+  nudo() {
+    const c = el('div', 'tx-cord')
+    Object.assign(c.style, { left: '946px', width: '28px', backgroundColor: 'var(--W)', zIndex: 2 })
+    phase(c, { transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }, { opacity: 0 }, 0, 380, 900, 960)
+    for (let k = 0; k < 6; k++) {
+      const r = el('div', 'tx-ring'); r.style.top = `${430 + k * 34}px`; r.style.zIndex = 3
+      phase(r, { transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1) rotate(0)' }, { opacity: 0 }, 260 + k * 55, 420 + k * 55, 900, 960, 'cubic-bezier(.3,1.6,.5,1)')
+    }
+    const iris = el('div', 'full'); iris.style.background = 'var(--algodon)'; iris.style.zIndex = 4
+    phase(iris, { clipPath: 'circle(0px at 50% 52%)' }, { clipPath: 'circle(1200px at 50% 52%)' }, { clipPath: 'circle(1200px at 50% 52%)', opacity: 0 }, 640, 860, 1150, 1600, 'cubic-bezier(.7,0,.3,1)')
+    const lb = el('div', 'tx-label', iris, '4 · 4 · 4 · 6 · 4<small>la coca en 60, a escala pachaca</small>')
+    lb.style.color = 'var(--tinta)'; lb.style.fontSize = '130px'
+    lb.querySelector('small').style.color = 'var(--cochinilla)'
+    phase(lb, { opacity: 0, transform: 'translate(-50%,-40%)' }, { opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 0, transform: 'translate(-50%,-60%)' }, 760, 900, 1080, 1250)
+  },
+  // 6→7 El libro de cuentas de los archivos barre en diagonal.
+  archivo() {
+    const lg = el('div', 'tx-ledger')
+    ;['Inkawasi', 'Pachacamac', 'Ocucaje', 'Huacho'].forEach((name, k) => {
+      const col = el('div', 'col', lg, `<h4>${name}</h4>`)
+      const feed = el('div', 'feed', col)
+      for (let j = 0; j < 22; j++) feed.insertAdjacentHTML('beforeend', (j + k) % 3 ? '<span>a − 15 = c <b>✓</b></span>' : '<span>a − 15 ≠ c</span>')
+      phase(feed, { transform: 'translateY(0)' }, { transform: `translateY(-${300 + k * 60}px)` }, { transform: `translateY(-${600 + k * 80}px)` }, 0, 850, 850, 1700, 'linear')
+    })
+    phase(lg, { clipPath: 'polygon(-30% 0, -30% 0, -50% 100%, -50% 100%)' }, { clipPath: 'polygon(-30% 0, 130% 0, 110% 100%, -50% 100%)' }, { clipPath: 'polygon(130% 0, 130% 0, 110% 100%, 110% 100%)' }, 0, 640, 1020, 1600)
+  },
+  // 7→8 Una ventana de la herramienta entra y la cámara se mete en ella.
+  pantalla() {
+    const bg = el('div', 'full'); bg.style.background = 'var(--anil)'
+    phase(bg, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, 0, 420, 1150, 1600)
+    const w = el('div', 'tx-win', tx, `<div class="bar"><i></i><i></i><i></i><span style="margin-left:16px">huaranga · laboratorio</span></div><div class="body"><div class="side">${'<i></i>'.repeat(8)}</div><div class="main"></div></div>`)
+    const main = w.querySelector('.main')
+    for (let i = 0; i < 22; i++) {
+      const c = el('div', 'tx-cord', main)
+      Object.assign(c.style, { left: `${60 + i * 50}px`, width: '10px', height: `${300 + (i * 53) % 260}px`, top: '40px', backgroundColor: CORDC[i % 3] })
+      phase(c, { transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }, { transform: 'scaleY(1)' }, 250 + i * 18, 650 + i * 18, 1700, 1700)
+    }
+    phase(w, { transform: 'scale(.35) rotate(-4deg)', opacity: 0 }, { transform: 'scale(1) rotate(0)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }, 80, 560, 980, 1450, 'cubic-bezier(.6,0,.2,1)')
+  },
+  // 8→9 Un campo de dígitos al azar; un barrido revela el patrón escondido.
+  deteccion() {
+    let txt = ''
+    const hitRow = 8
+    for (let r = 0; r < 18; r++) {
+      let line = ''
+      for (let c = 0; c < 46; c++) line += Math.floor(R(0, 10))
+      if (r === hitRow) line = line.slice(0, 12) + '<span class="hit">4 4 4 6 4 4 4 4</span>' + line.slice(27)
+      txt += line + '\n'
+    }
+    const f = el('div', 'tx-field', tx, txt)
+    phase(f, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, 0, 420, 1100, 1600, 'ease')
+    const hit = f.querySelector('.hit')
+    hit.animate([{ opacity: .15 }, { opacity: .15, offset: .38 }, { opacity: 1, offset: .45 }, { opacity: 1 }], { duration: D, fill: 'both' })
+    const b = el('div', 'tx-beam')
+    phase(b, { transform: 'translateX(-260px)' }, { transform: 'translateX(1940px)' }, { transform: 'translateX(1940px)' }, 150, 1250, 1250, 1300, 'cubic-bezier(.5,0,.5,1)')
+    const chip = el('div', 'tx-chip', tx, 'control positivo · p ≤ 0.001')
+    chip.style.top = '760px'
+    phase(chip, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, 650, 800, 1050, 1200)
+  },
+  // 9→10 Dos mitades: lo que afirmamos y lo que no; una cuerda cose el centro.
+  caras() {
+    const l = el('div', 'tx-half l', tx, 'Afirmamos'), r = el('div', 'tx-half r', tx, 'No afirmamos')
+    phase(l, { transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }, 0, 620, 1020, 1560)
+    phase(r, { transform: 'translateX(100%)' }, { transform: 'translateX(0)' }, { transform: 'translateX(100%)' }, 0, 620, 1020, 1560)
+    const seam = el('div', 'tx-seam')
+    phase(seam, { transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }, { transform: 'scaleY(1)', opacity: 0 }, 480, 820, 960, 1060)
+  },
+  // 10→11 Las cuerdas se reúnen y suman cuatro huarangas.
+  reunir() {
+    const pl = el('div', 'full'); pl.style.background = 'var(--anil)'
+    phase(pl, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 0)', opacity: 0 }, 0, 560, 1100, 1650)
+    const p = el('div', 'tx-primary', pl); p.style.top = '150px'
+    phase(p, { transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }, { transform: 'translateY(-60px)', opacity: 0 }, 300, 620, 1050, 1350)
+    for (let i = 0; i < 34; i++) {
+      const c = el('div', 'tx-cord', pl)
+      Object.assign(c.style, { left: `${120 + i * 50}px`, width: '14px', top: '170px', height: `${280 + (i * 41) % 140}px`, backgroundColor: CORDC[i % 4] })
+      phase(c, { transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }, 420 + Math.abs(i - 17) * 14, 820, 1050, 1400)
+    }
+    const n = el('div', 'tx-count', pl, '<span>0</span><small>cuatro huarangas</small>')
+    phase(n, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }, 350, 500, 1080, 1300)
+    const sp = n.querySelector('span'), t0 = performance.now() + 400
+    const tick = () => { const k = Math.min(1, Math.max(0, (performance.now() - t0) / 600)); sp.textContent = Math.round(4000 * (1 - (1 - k) ** 3)).toLocaleString('es-PE').replace(/[.,]/g, ' '); if (k < 1 && tx.contains(sp)) requestAnimationFrame(tick) }
+    requestAnimationFrame(tick)
+  },
+}
+const PLAN = ['cuerdas', 'decimal', 'alinear', 'azar', 'nudo', 'archivo', 'pantalla', 'deteccion', 'caras', 'reunir']
+
+function stopScene() {
+  timers.forEach(t => { clearTimeout(t); clearInterval(t) }); timers = []
+  anims.forEach(a => a.cancel()); anims = []
+  tx.innerHTML = ''
+}
+function playScene(i) {
+  stopScene()
+  scenes[PLAN[i]]()
+  later(stopScene, D + 40)
+}
+
+/* ================= Cifras que cuentan ================= */
+function countUp(slide) {
+  slide.querySelectorAll('.count[data-count]').forEach(n => {
+    const end = Number(n.dataset.count), dec = Number(n.dataset.dec || 0)
+    const fmt = v => v.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec })
+    if (reduced) { n.textContent = fmt(end); return }
+    n.textContent = fmt(0)
+    const delay = document.body.classList.contains('after-scene') ? 800 : 400
+    const t0 = performance.now() + delay
+    const tick = () => { const k = Math.min(1, Math.max(0, (performance.now() - t0) / 1300)); n.textContent = fmt(end * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick) }
+    requestAnimationFrame(tick)
+  })
+}
+
+/* ================= Navegación ================= */
+let current = -1, lastNav = 0, swapTimer, idleTimer
+function activate(i) {
+  slides.forEach((sl, j) => { sl.classList.toggle('active', j === i); sl.setAttribute('aria-hidden', String(j !== i)) })
+  countUp(slides[i])
+  if (slides[i].querySelector('.shuf')) requestAnimationFrame(startShuf); else clearInterval(shufTimer)
+}
+function show(index) {
+  const next = Math.max(0, Math.min(slides.length - 1, index))
+  if (next === current) return
+  const now = performance.now()
+  const fast = current >= 0 && now - lastNav < 650
+  lastNav = now
+  const prev = current
+  current = next
+  clearTimeout(swapTimer)
+  const withScene = prev >= 0 && !fast && !reduced
+  document.body.classList.toggle('after-scene', withScene)
+  if (withScene) { playScene(Math.min(prev, next)); swapTimer = setTimeout(() => activate(next), SWAP) }
+  else { stopScene(); activate(next) }
+  const sl = slides[next]
+  try { history.replaceState(null, '', `#${next + 1}`) } catch (e) {}
+  document.title = `${sl.dataset.title} · Huaranga`
+  document.getElementById('progress').style.width = `${((next + 1) / slides.length) * 100}%`
+  document.getElementById('counter').textContent = `${String(next + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`
+  notes.innerHTML = `<span class="t">${String(next + 1).padStart(2, '0')} · ${sl.dataset.title} · ${sl.dataset.time || ''}</span>`
+  notes.append(document.createTextNode(sl.querySelector('.speaker-notes')?.textContent.trim() || 'Sin notas.'))
+  wake()
+}
+const nextSlide = () => show(current + 1), prevSlide = () => show(current - 1)
+function wake() {
+  document.body.classList.remove('idle')
+  clearTimeout(idleTimer)
+  idleTimer = setTimeout(() => { if (!notes.classList.contains('open')) document.body.classList.add('idle') }, 1800)
+}
+function toggleFull() {
+  try { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.() } catch (e) {}
+}
+const stop = fn => e => { e.stopPropagation(); fn() }
+document.getElementById('next').addEventListener('click', stop(nextSlide))
+document.getElementById('prev').addEventListener('click', stop(prevSlide))
+document.getElementById('notesBtn').addEventListener('click', stop(() => notes.classList.toggle('open')))
+document.getElementById('fsBtn').addEventListener('click', stop(toggleFull))
+notes.addEventListener('click', e => e.stopPropagation())
+document.addEventListener('click', e => { if (e.button !== 0) return; e.clientX < innerWidth * .25 ? prevSlide() : nextSlide() })
+document.addEventListener('keydown', e => {
+  const k = e.key
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); nextSlide() }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prevSlide() }
+  else if (k === 'Home') show(0)
+  else if (k === 'End') show(slides.length - 1)
+  else if (k.toLowerCase() === 'n') notes.classList.toggle('open')
+  else if (k.toLowerCase() === 'f') toggleFull()
+  else if (k === 'Escape') notes.classList.remove('open')
+  wake()
+})
+let wheelLock = false
+document.addEventListener('wheel', e => {
+  if (wheelLock || Math.abs(e.deltaY) < 25) return
+  wheelLock = true; e.deltaY > 0 ? nextSlide() : prevSlide()
+  setTimeout(() => { wheelLock = false }, 900)
+}, { passive: true })
+let touchX = 0
+document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX }, { passive: true })
+document.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - touchX; if (Math.abs(d) > 45) d < 0 ? nextSlide() : prevSlide() }, { passive: true })
+document.addEventListener('pointermove', wake, { passive: true })
+
+show(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1))
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+{
+ "huanuco_canonico": {
+  "title": "Quipu de Huánuco — modelo canónico (4 huarangas)",
+  "source": "Presentación A. Rojas, diapositiva del modelo reconstruido",
+  "notes": [
+   "Bloque B suma 1380 en el dibujo; la lámina indica 1500 (discrepancia abierta).",
+   "Total dibujado 3880; total declarado 4000 = 4 huarangas."
+  ],
+  "total": 3880,
+  "block_titles": {
+   "A": "Estatal I (1500)",
+   "B": "Categorías productivas",
+   "C": "Guerra y local (1000)"
+  },
+  "cords": [
+   {
+    "service": "Albañiles (paredes en el Cuzco)",
+    "category": "Cuzco 800",
+    "block": "A",
+    "value": 400,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Agricultores (chácaras del Cuzco)",
+    "category": "Cuzco 800",
+    "block": "A",
+    "value": 400,
+    "color": "W:MB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Yanaconas de Huayna Capac",
+    "category": "Yanaconas 300",
+    "block": "A",
+    "value": 150,
+    "color": "MB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Yanaconas de Tupac Inca Yupanqui",
+    "category": "Yanaconas 300",
+    "block": "A",
+    "value": 150,
+    "color": "MB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Mitmas a Chachapoyas",
+    "category": "Mitmas 400",
+    "block": "A",
+    "value": 200,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Mitmas a Quito",
+    "category": "Mitmas 400",
+    "block": "A",
+    "value": 200,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Mineros de oro",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 120,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Mineros de plata",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 60,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Recolectores de plumas",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 120,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Recolectores de miel",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 60,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Tejedores (cumbicos)",
+    "category": "2 Tejedores 440",
+    "block": "B",
+    "value": 400,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Tintoreros",
+    "category": "2 Tejedores 440",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de ganado",
+    "category": "3 Pastores 240",
+    "block": "B",
+    "value": 240,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de maíz",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de ají",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de sal",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de coca",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 60,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Cazadores de venados",
+    "category": "5 Cazadores 40",
+    "block": "B",
+    "value": 40,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Zapateros",
+    "category": "6 Artesanos 120",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Carpinteros",
+    "category": "6 Artesanos 120",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Alfareros",
+    "category": "6 Artesanos 120",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Soldados y hamaqueros",
+    "category": "Estatal guerra 500",
+    "block": "C",
+    "value": 500,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Agricultores y otros servicios (local)",
+    "category": "Local 500",
+    "block": "C",
+    "value": 500,
+    "color": "W:MB",
+    "subsidiaries": []
+   }
+  ]
+ },
+ "huanuco_1549": {
+  "title": "Quipu de Huánuco — versión 1549 con subsidiarias y servicio de tambo",
+  "source": "Presentación A. Rojas, diapositiva previa al modelo canónico",
+  "notes": [
+   "Cargadores de tambo: 80 en el texto de la visita, 40 en el dibujo."
+  ],
+  "total": 4028,
+  "block_titles": {
+   "A": "Estatal I",
+   "B": "Categorías productivas",
+   "D": "Tambo (local)",
+   "C": "Guerra y local"
+  },
+  "cords": [
+   {
+    "service": "Albañiles (paredes en el Cuzco)",
+    "category": "Cuzco 800",
+    "block": "A",
+    "value": 400,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Agricultores (chácaras del Cuzco)",
+    "category": "Cuzco 800",
+    "block": "A",
+    "value": 400,
+    "color": "W:MB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Yanaconas de Huayna Capac",
+    "category": "Yanaconas 300",
+    "block": "A",
+    "value": 150,
+    "color": "MB",
+    "subsidiaries": [
+     {
+      "service": "Yanaconas adicionales",
+      "value": 10,
+      "color": "B"
+     }
+    ]
+   },
+   {
+    "service": "Yanaconas de Tupac Inca Yupanqui",
+    "category": "Yanaconas 300",
+    "block": "A",
+    "value": 150,
+    "color": "MB",
+    "subsidiaries": [
+     {
+      "service": "Yanaconas adicionales",
+      "value": 20,
+      "color": "B"
+     }
+    ]
+   },
+   {
+    "service": "Mitmas a Chachapoyas",
+    "category": "Mitmas 400",
+    "block": "A",
+    "value": 200,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Mitmas a Quito",
+    "category": "Mitmas 400",
+    "block": "A",
+    "value": 200,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Mineros de oro",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 120,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Mineros de plata",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 60,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Recolectores de plumas",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 120,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Recolectores de miel",
+    "category": "1 Extractores 360",
+    "block": "B",
+    "value": 60,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Tejedores (cumbicos)",
+    "category": "2 Tejedores 440",
+    "block": "B",
+    "value": 400,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Tintoreros",
+    "category": "2 Tejedores 440",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de ganado",
+    "category": "3 Pastores 240",
+    "block": "B",
+    "value": 240,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de maíz",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de ají",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de sal",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de coca",
+    "category": "4 Productores 180",
+    "block": "B",
+    "value": 60,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Cazadores de venados",
+    "category": "5 Cazadores 40",
+    "block": "B",
+    "value": 40,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Zapateros",
+    "category": "6 Artesanos 120",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Carpinteros",
+    "category": "6 Artesanos 120",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Alfareros",
+    "category": "6 Artesanos 120",
+    "block": "B",
+    "value": 40,
+    "color": "LB",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de tambo",
+    "category": "Local tambo",
+    "block": "D",
+    "value": 68,
+    "color": "B",
+    "subsidiaries": []
+   },
+   {
+    "service": "Cargadores de tambo",
+    "category": "Local tambo",
+    "block": "D",
+    "value": 40,
+    "color": "G",
+    "subsidiaries": []
+   },
+   {
+    "service": "Guardas de las vírgenes del Inca",
+    "category": "Local tambo",
+    "block": "D",
+    "value": 40,
+    "color": "G",
+    "subsidiaries": []
+   },
+   {
+    "service": "Soldados y hamaqueros",
+    "category": "Estatal guerra 500",
+    "block": "C",
+    "value": 500,
+    "color": "W",
+    "subsidiaries": []
+   },
+   {
+    "service": "Agricultores y otros servicios (local)",
+    "category": "Local 500",
+    "block": "C",
+    "value": 500,
+    "color": "W:MB",
+    "subsidiaries": []
+   }
+  ]
+ }
+}
