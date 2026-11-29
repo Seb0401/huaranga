@@ -4,6 +4,7 @@
 *.db
 *.csv
 *.pdf
+!presentacion/*.pdf
 bases-y-reglas.md
 data/
 results/
