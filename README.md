@@ -1,8 +1,22 @@
 # Huaranga — Hackatón Global del Quipu 2026
 
-Huaranga compara con el corpus arqueológico los bloques de la reconstrucción de Huánuco, basada en la visita de 1549. El resultado principal es un **top 5 de piezas con evidencia cuerda por cuerda**. Genome Engine recupera operaciones aritméticas documentadas en Inkawasi y pone a prueba cuánto aporta el color al predecir valores iguales.
+**Equipo Void** · Sebastián Raúl Barreda Bejarano · Esteban Daniel Villagarcia Campos · Fernando Alejandro Lizarraga Barrios
 
-La pregunta principal es el nivel 2. Las búsquedas visuales y las pruebas contra el azar cubren los niveles 1 y 3.
+Huaranga usa la reconstrucción del Quipu de Huánuco (visita de 1549, modelo de A. Rojas) como **quipu consulta**: la alinea con cada
+registro del corpus arqueológico a escalas decimales y somete cada hallazgo a dos modelos nulos. El resultado principal es un
+**top 5 de quipus con evidencia cuerda por cuerda y la prueba de que su parecido no es casual**.
+
+| | Nivel | Pregunta | Dónde se responde |
+| --- | --- | --- | --- |
+| **Principal** | **2** | ¿Cuáles son los cinco quipus arqueológicos del corpus que mejor representan el género del modelo etnohistórico y qué evidencias sustentan su selección? | [Top 5](results/motor/huanuco_canonico/top5.md) · web: Inicio, Ranking, Ficha, Pesos |
+| Secundaria | 1 | ¿Qué quipus del corpus presentan patrones estructurales, numéricos y cromáticos compatibles con el modelo etnohistórico? | [Ranking de los 575 registros](results/motor/huanuco_canonico/ranking.csv) · web: Ranking, Ficha |
+| Secundaria | 3 | ¿Cómo demostrar que las correspondencias identificadas responden a una regularidad verificable y no a una coincidencia? | [Validación](results/motor/huanuco_canonico/validacion.md) · web: Validación, Laboratorio |
+
+**Respuesta al nivel 2:** UR144 (QU0368/KH0384, valle de Pisco), AS138 (QU0150/KH0154, Ica), UR232 (QU0454/KH0469, Huacho),
+UR229 (QU0451/KH0466, Ica) y UR280 (QU0504/KH0519, Incahuasi). Son los únicos de 575 registros que superan a la vez N1
+(su orden no es casual) y N2 (el orden de Huánuco encaja mejor que órdenes alternativos), a nivel nominal. Ninguno sobrevive a
+la corrección de Benjamini-Hochberg con ambos nulos a la vez: son **candidatos priorizados para revisión arqueológica**, no
+identificaciones. [Uso del corpus](docs/motor/uso-del-corpus.md)
 
 ## Proyecto desplegado
 
@@ -80,11 +94,22 @@ Ejecuta las órdenes desde la raíz, en ese orden. Los motores posteriores leen 
 
 Los informes locales `experimentos.json` guardan la semilla, las réplicas, el SHA-256, la cobertura y los controles. Genome Engine genera un `ranking.csv` con el orden previo a la agrupación por familias. El visor incluye el sexto puesto y enlaza las fichas SVG con sus cuerdas de origen.
 
-## Ranking vigente y alcance de la evidencia
+## Resultado principal y otros métodos
 
-El top 5 de Genome Engine es **QU0488, QU0168, QU0072, QU0160 y QU0098**. Es una priorización para revisión arqueológica. El experimento de protocolos recuperó tres de esas cinco piezas. Su quinto puesto obtuvo `p ajustado = 1,000` con cada uno de los tres modelos nulos y el corte fue sensible a los pesos. Por ello se conserva la priorización original. [Uso del corpus y ranking](docs/genome/uso-del-corpus.md) · [Contraste de protocolos](docs/genome/protocolo.md).
+El ranking que presentamos es el de **`huaranga.motor`** (alineamiento multi-escala con los nulos N1 y N2, descrito más abajo).
+Durante la hackatón el equipo exploró otros dos métodos sobre el mismo corpus; los conservamos como contraste, no como respuesta:
 
-En la prueba aritmética, la diferencia sin guarda recuperó 15 de 29 valores ocultos en QU0491 a partir de otras piezas de Inkawasi. Fuera del archivo, acertó 0 de 32 veces que se aplicó. MDL y el detector aritmético simple eligieron la misma regla y empataron en los tres ensayos. [Reconstrucción y límites](docs/genome/reconstruccion.md).
+- **Firma del plan** (ventanas fijas de 26 colgantes, 80 % valores y 20 % color): top 5 QU0226, QU0239, QU0434, QU0114 y QU0164.
+- **Genome Engine** (seis componentes del modelo, familias documentadas): top 5 QU0488, QU0168, QU0072, QU0160 y QU0098.
+
+Sometidos a las mismas dos pruebas del motor, **ninguno de esos diez pasa N2** y solo QU0098 pasa N1 (estructura decimal genérica).
+Por eso el top 5 principal es el del motor. [Contraste N1/N2 de los tres métodos](results/motor/huanuco_canonico/contraste_n2.md)
+
+Genome Engine aporta además un resultado propio que no depende del orden de Huánuco: en la prueba aritmética, la diferencia sin guarda
+recuperó 15 de 29 valores ocultos en QU0491 a partir de otras piezas de Inkawasi; fuera del archivo acertó 0 de 32 veces. MDL y el
+detector aritmético simple eligieron la misma regla y empataron en los tres ensayos. [Reconstrucción y límites](docs/genome/reconstruccion.md) ·
+[Uso del corpus en Genome](docs/genome/uso-del-corpus.md) · [Contraste de protocolos](docs/genome/protocolo.md)
+
 ## Reproducir la firma del plan
 
 La búsqueda de la [sección 3 del plan](plan.md#3-firma-principal) compara ventanas
@@ -166,6 +191,10 @@ preparar un commit, ya que esas rutas contienen archivos versionados.
 | Claude Code | Planificación inicial (`plan.md`) y exploración de esquema. Motor `huaranga.motor` (alineamiento multi-escala, modelos nulos N1/N2, validación, SVG), demo Streamlit `app/`, tests `tests/test_motor.py` y documentos `docs/motor/`. |
 | Claude Code (web) | Web del proyecto `web/`: interfaz Next.js, API FastAPI que envuelve el motor, script de sincronización `web/scripts/sync.py`, test `tests/test_web_sync.py` y despliegue en Vercel. |
 | OpenAI Codex | Investigación, documentación y scripts de descarga y verificación. Revisión del plan, ranking, permutaciones, fichas y demo conjunta para el jurado. Implementación y pruebas de los tres motores, diseño de controles, representaciones intermedias, SVG y visores locales. Auditoría y reproducción de resultados. |
+
+## Equipo
+
+**Void** · Sebastián Raúl Barreda Bejarano · Esteban Daniel Villagarcia Campos · Fernando Alejandro Lizarraga Barrios
 
 ## Licencia
 

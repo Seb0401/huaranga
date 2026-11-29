@@ -88,7 +88,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:py-10">{children}</main>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-faint">
-          <span>Huaranga · Hackatón Global del Quipu 2026 · Cusco · código MIT</span>
+          <span>Huaranga · <strong className="text-muted">Equipo Void</strong>: Sebastián Raúl Barreda Bejarano, Esteban Daniel Villagarcia Campos, Fernando Alejandro Lizarraga Barrios · Hackatón Global del Quipu 2026 · código MIT</span>
           <span>Corpus: Open Quipu (edición Medium), descargado de su fuente pública y verificado por SHA-256. Modelo etnohistórico: A. Rojas.</span>
         </div>
       </footer>
