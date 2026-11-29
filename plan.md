@@ -1,191 +1,97 @@
 # Plan — Hackatón Global del Quipu 2026
 
-> **Proyecto:** *Huaranga* — un buscador que trata el Quipu de Huánuco (1549) como **consulta** y devuelve, para cada quipu del corpus, **qué parte del protocolo reproduce, a qué escala administrativa, y con qué probabilidad sería casualidad**.
->
-> **Principio rector:** nuestra ventaja competitiva es la **calidad del descubrimiento**, no la interfaz. Cada afirmación del sistema debe venir con su evidencia (cuerdas concretas) y su control (modelo nulo).
+Huaranga busca quipus arqueológicos que compartan rasgos observables con la reconstrucción de Huánuco de Alejo Rojas, basada en la visita de 1549. La unidad de evidencia es un tramo de cuerdas identificable dentro de una ficha.
 
----
+## 1. Pregunta y entregable
 
-## 1. Pregunta declarada
+| Nivel | Resultado |
+| --- | --- |
+| **2 · Principal** | Cinco quipus distintos, con la ficha KH y las cuerdas que sustentan cada posición. Incluir el sexto para explicar el corte. |
+| 1 · Secundario | Ranking de quipus evaluables, con cobertura y motivos de exclusión. |
+| 3 · Secundario | Contraste global de si cinco quipus alcanzan puntuaciones tan altas bajo un orden aleatorio de los atributos de sus cuerdas. |
 
-| | Nivel | Rol en el proyecto |
-|---|---|---|
-| **Principal** | **2** — Los 5 quipus que mejor representan el género del modelo y sus evidencias | Entregable central: top 5 con fichas de evidencia |
-| Secundaria | 1 — Qué quipus son compatibles con el modelo | Sale gratis: el ranking completo de 583 quipus |
-| Secundaria | 3 — Demostrar que no es coincidencia | Nuestro diferencial: modelos nulos + control positivo |
+La similitud describe la estructura observada. Una identificación del género o del servicio registrado requeriría evidencia histórica adicional. [Preguntas oficiales](https://hackatonquipu.com/bases#seccion-3) · [Ejemplos de entrega](https://hackatonquipu.com/bases#ejemplos)
 
-**Por qué nivel 2:** "Resultados y respuesta" vale 35 pts y es el primer desempate. Nivel 2 obliga a resolver bien el 1 (firma) y el 3 (validación), así que competimos en los tres.
+## 2. Datos disponibles y cobertura
 
----
+| Recurso | Ruta desde `data/` | Uso |
+| --- | --- | --- |
+| Medium | `quipus.sqlite` | Corpus de trabajo. Hay 600 entradas QU, 52.706 cuerdas y 588 fichas con cuerdas correspondientes a 583 entradas QU. |
+| Huánuco | `huanuco/quipus.sqlite` | Referencia moderna QU1001, con 26 colgantes, 2 subsidiarias y 7 grupos del modelo. El ranking usa el corpus arqueológico. |
+| Small | `small/quipus.sqlite` | Consulta rápida de las 37.526 colgantes de nivel 1. |
+| Large | `large/quipus.sqlite` | Mediciones y tablas originales para contrastar fichas seleccionadas. |
+| Guías y fuentes | `evento/`, `huanuco/`, `fuentes/` | Bases, guía, presentación, diagrama, OKR 2.1.0, KBCR y bibliografía. |
 
-## 2. La idea innovadora (lo que nos diferencia)
+Los archivos se comprueban con `python scripts/descargar_datos.py completo --verificar` y `python scripts/verificar_corpus.py`. Cada integrante puede descargarlos de origen con `python scripts/descargar_datos.py completo`. Git versiona las instrucciones y el código. El directorio local `data/` está excluido. [Catálogo](docs/datos.md) · [Recursos oficiales](https://hackatonquipu.com/bases#recursos) · [Condiciones de uso](https://hackatonquipu.com/bases#seccion-8)
 
-La mayoría de equipos buscará "cuerdas con valores 400, 150, 200…". Eso falla: en el corpus los valores más frecuentes son 1–10 y solo ~92 quipus contienen algún valor del protocolo, casi siempre por azar. Nuestra propuesta tiene **tres ideas**:
+| Filtro acumulado sobre Medium | Quipus QU | Ventanas |
+| --- | ---: | ---: |
+| 26 ordinales de nivel 1 consecutivos y únicos en la ficha | 330 | 24.880 |
+| Valor numérico positivo disponible en las 23 posiciones puntuadas | 120 | 2.684 |
+| Valor disponible y color completo en esas 23 posiciones | **118** | **2.526** |
 
-### Idea 1 — Invariancia de escala decimal (hipótesis etnohistórica)
-Huánuco tenía **4 huarangas ≈ 4000 tributarios**, y el protocolo suma exactamente **4000**. El género "planificación estatal de reparto laboral" no es una lista de números fijos: es un **reparto de una unidad decimal** (pachaca = 100, huaranga = 1000, hunu = 10 000) en categorías.
-→ Un quipu del mismo género a nivel de *pachaca* tendría la **misma forma** con totales ~100, y no compartiría ni un solo valor con Huánuco.
-→ Buscamos la **forma** (proporciones, jerarquía de sumas, pares) en varias escalas, no los valores literales. *Esto es coherencia etnohistórica (25 pts) convertida en algoritmo.*
+Estos conteos miden cobertura. La búsqueda principal puede ordenar 118 quipus con la misma regla y reportará las causas de exclusión para las otras 482 entradas QU, incluidas las entradas sin cuerdas. El alcance queda condicionado a la longitud, el orden y la cobertura de la ficha. [Consulta de cobertura](docs/datos.md#cobertura-de-la-búsqueda-de-huaranga)
 
-### Idea 2 — El protocolo como "quipu consulta" y alineamiento estructural
-Codificamos el protocolo de Huánuco (servicios → categorías → sumas → total; Estatal / 6 categorías / Local) como un **árbol de valores**. Para cada quipu del corpus extraemos su **grafo de relaciones de suma** (qué cuerdas/grupos suman a qué otras) y lo **alineamos** contra el árbol consulta.
-El resultado no es un número opaco: es un **mapa cuerda ↔ servicio** ("la cuerda #7 = 'Mineros de oro'; el grupo #8–#13 suma a #14 como 'Productores' → 180").
+## 3. Firma principal
 
-### Idea 3 — Ficha de evidencia "lista para arqueólogo"
-Cada candidato trae: dibujo reconstruido (según la guía oficial), relaciones de suma resaltadas, el mapa de alineamiento, qué partes del modelo **no** cumple, calidad de datos (`no_knots`, `omitted_knots`) y su **valor p**. Esto responde directamente al resultado esperado de la sección 19 de las bases: *"candidatos priorizados con evidencia para un arqueólogo, y demostración de que el hallazgo no es casualidad"*.
+Puntuar ventanas de 26 colgantes de nivel 1. Conservar el orden por `recorded_order, cord_id` dentro de `(quipu_id, record_index)`, recoger las subsidiarias para inspección y exigir ordinales consecutivos y únicos para el cálculo principal. Registrar saltos, repeticiones y faltantes como parte de la cobertura. [Guía del modelo](https://hackatonquipu.com/bases#modelo)
 
----
+| Posiciones relativas | Suma en la referencia | Papel en el modelo |
+| --- | ---: | --- |
+| 1–2 | 800 | Tramo estatal |
+| 3–6 | 700 | Tramo estatal |
+| 7–12 | 800 | Tramo local |
+| 13–21 | 580 | Tramo local |
+| 22–24 | — | Intervalo que conserva su lugar en la secuencia |
+| 25 | 500 | Final del tramo estatal |
+| 26 | 500 | Final del tramo local |
 
-## 3. Datos
+La ficha observada suma **2.000 y 1.880** en los dos tramos, con total **3.880** sobre las 23 colgantes seleccionadas. Los **4.000** y la simetría pertenecen al modelo teórico. Las dos subsidiarias, los espacios ilustrativos en centímetros y el intervalo 22–24 se documentan en la evidencia. [Ficha oficial](https://hackatonquipu.com/bases#ficha-huanuco) · [Contexto histórico](docs/modelo-huanuco.md)
 
-| Edición | Archivo local | Uso |
-|---|---|---|
-| **Medium** | `quipus.sqlite` | **Base principal.** 600 quipus, 52 706 cuerdas, todos los niveles, `parent_cord_id`, `value_status`, `color_status`, grupos |
-| Large | `quipus_large.sqlite` | Puntual: tipos de nudo, longitudes, colores Ascher (`accepted_knot`, `okr_*`) si hacen falta para desempatar candidatos |
-| Small | `quipus_small.sqlite` | No se usa (solo nivel 1, sin jerarquía) |
+- **Valores.** Sumar las seis secciones y dividir cada suma por el total de esas secciones. La referencia es `[800, 700, 800, 580, 500, 500] / 3880`. La similitud es `1 - 0,5 × suma de diferencias absolutas`. Comparar proporciones permite buscar formas a escalas distintas sin asumir una unidad administrativa para el candidato.
+- **Color.** En las posiciones 1–21 y en el par 25–26, comparar si cada par adyacente presenta repetición o cambio del código completo. Huánuco tiene 11 repeticiones y 10 cambios en esos 21 pares. La similitud es la media de la proporción de repeticiones y la de cambios recuperados. Conservar los códigos originales para mostrar evidencia.
+- **Estructura.** La ventana, los cortes y el orden relativo ya delimitan la comparación. Mostrar qué cortes coinciden con grupos registrados en cada ficha. Usar `model_group_spacing` en Huánuco y `okr_group_id` en Medium. El espaciado arqueológico se muestra una vez por grupo cuando existe.
+- **Puntuación.** Fijar `0,8 × valores + 0,2 × color` antes del ranking. Son pesos propuestos para priorizar el patrón numérico y conservar evidencia cromática. El análisis de sensibilidad compara 100/0 y 60/40 sobre el mismo conjunto evaluable.
 
-⚠️ **Los `.sqlite` y PDFs no se suben al repo** (bases §8: prohibido redistribuir). Están en `.gitignore`. Cada integrante los coloca en `data/` localmente.
+Para cada ficha conservar su ventana de mayor puntuación. Por cada QU usar la ficha con el mayor puntaje y mostrar su código KH y la cantidad de ventanas evaluadas. Los empates se resuelven por identificador QU, índice de ficha e inicio de ventana, usando la puntuación sin redondear. Comparar los puestos quinto y sexto por contribución de valores, color y cortes visibles.
 
-### Hallazgos de la exploración inicial (verificar en el kickoff)
-- 583 de 600 quipus tienen cuerdas; mediana muy variable (2 a 1831 cuerdas).
-- `value_status`: 35 761 `available`, **16 811 `no_knots`** → *vacío ≠ cero*, crítico.
-- Solo **9 %** de las cuerdas madre son igual a la suma de sus hijas → la suma madre/hija **no** es la relación dominante.
-- **190 grupos** cuya suma aparece como otra cuerda, en **95 quipus** → las sumas de **grupo** sí son una señal fuerte.
-- 271 cuerdas con clasificación **T** (salen hacia arriba; candidatas a cuerdas de total), 195 con valor.
-- 193 registros con 15–40 cuerdas de nivel 1 (rango del protocolo: 23–24 servicios).
-- Niveles negativos (-1, -2, -3) existen: investigar qué representan antes de usarlos.
-- Un `quipu_id` puede agrupar varias fichas KH → trabajar siempre por `(quipu_id, record_index)`.
+El árbol de sumas, los pares repetidos y las cuerdas de clasificación T quedan como evidencia de revisión para finalistas. Para atribuir una suma a una cuerda, mostrar los términos, la cuerda de destino y la relación física documentada. Una marca `T` por sí sola indica orientación en el ejemplo oficial.
 
----
+## 4. Validación
 
-## 4. Formalización de la firma (Etapa 1)
+1. **Controles de implementación.** Reproducir los conteos de KH0002, el faltante de QU0291/KH0304 y los subtotales de QU1001. La ventana exacta de la referencia moderna debe obtener ambas similitudes iguales a 1. Probar también un ejemplo escalado y otro con un valor ausente en una posición puntuable.
+2. **Permutación.** Usar 999 réplicas con semilla fija. Dentro de cada ficha, permutar juntas las parejas valor–color entre colgantes con los mismos estados de valor y color y la misma condición de dato utilizable según el filtro. Conservar las posiciones, los límites físicos y la máscara de datos utilizables. La prueba pregunta qué aporta el orden de valores y colores condicionado a esa cobertura.
+3. **Estadístico global.** En cada réplica aplicar la misma búsqueda de ventanas, los mismos pesos y el mismo agrupamiento por QU. Comparar la quinta puntuación observada con la distribución de quintas puntuaciones simuladas. Calcular `(1 + número de réplicas con quinta puntuación igual o mayor) / (B + 1)`. Es un resultado del conjunto del ranking. La evidencia individual de cada candidato se describe mediante sus cuerdas y componentes.
+4. **Sensibilidad y revisión.** Informar qué puestos cambian con los pesos fijados de antemano y qué fichas tienen explicaciones alternativas. Revisar las seis fichas visualmente con Medium, y consultar Large o la bibliografía si un detalle físico resulta decisivo.
 
-Cada regla debe estar escrita en `docs/firma.md` con su **justificación etnohistórica** y su **implementación**. Puntuación por dimensión, en [0, 1]:
+## 5. Implementación y equipo
 
-| Dimensión | Regla | Justificación (protocolo Huánuco) |
-|---|---|---|
-| **S1 Jerarquía de sumas** | Nº y profundidad de relaciones de suma (grupo→cuerda, hijas→madre, suma de sumas) | Servicios → categorías → subtotales → total (3–4 niveles) |
-| **S2 Pares** | Cuerdas adyacentes de igual valor que suman a otra | 400+400=800, 150+150=300, 200+200=400 |
-| **S3 Redondez decimal** | Proporción de valores múltiplos de 10 / 20 / 40, **ajustada por escala** | Toda asignación es múltiplo de 10; base 40 frecuente |
-| **S4 Total decimal** | El total (o la cuerda T) ≈ k × 10ⁿ (100, 1000, 4000…) | 4 huarangas = 4000 |
-| **S5 Partición Estatal / Local** | El total se divide en bloques mayores (1500 / 2000 / 500) | Servicio estatal vs local |
-| **S6 Estructura** | Nº de cuerdas de nivel 1 y nº de grupos cerca de ~23 / ~8 | Tamaño del protocolo |
-| **S7 Color** | Homogeneidad de color dentro de grupo, cambio en límites de grupo | Categorías como unidades |
-| **S8 Calidad del dato** | Penaliza/declara cuerdas `no_knots`, `omitted_knots` en posiciones clave | Transparencia |
+Empezar con Python 3.11 y SQLite. Una primera versión CLI o notebook debe producir el ranking, las fichas de evidencia y el contraste desde los SQLite locales. El dibujo de cuerdas y la interfaz son mejoras si el flujo reproducible ya funciona. [Formatos de demo admitidos](https://hackatonquipu.com/bases#ejemplos)
 
-**Puntuación final:** combinación ponderada **declarada y ajustable** en la demo (el jurado puede mover pesos y ver si el top 5 se mantiene → robustez visible).
+| Responsable propuesto | Primer resultado | Extensión si hay tiempo |
+| --- | --- | --- |
+| P1 · Modelo | Verificar la tabla de Huánuco y escribir las reglas de comparación | Revisar los seis finalistas y los casos que contradicen la firma |
+| P2 · Motor | Cargar fichas, generar ventanas, puntuar y exportar resultados | Añadir evidencia de grupos, ramas y sumas |
+| P3 · Validación y demo | Ejecutar el contraste y preparar una demo reproducible | Dibujar la ficha con cuerdas y marcas sobre la ventana |
+| Todos | Revisar uso del corpus, slides, accesibilidad del repo y pitch | Ensayar las duraciones que figuran en las bases |
 
----
+Trabajar en ramas con PR a `main`. Documentar el uso de IA en README. El equipo debe poder explicar cada decisión y reproducir la demo. [Originalidad y transparencia](https://hackatonquipu.com/bases#seccion-9)
 
-## 5. Validación (Etapa 3 — nuestro diferencial)
+## 6. Hitos y entrega
 
-1. **Modelos nulos** (≥ 1 000 réplicas por quipu):
-   - N1: permutar valores dentro del quipu (conserva distribución, rompe posiciones).
-   - N2: permutar asignación de grupos / padres (conserva valores, rompe estructura).
-   - N3: quipus sintéticos con la distribución de valores del corpus.
-   → **valor p empírico** por quipu y por dimensión.
-2. **Corrección por comparaciones múltiples** (Benjamini–Hochberg, 583 tests).
-3. **Control positivo:** generar un "Huánuco sintético" desde el protocolo (y versiones a escala pachaca, con ruido y cuerdas faltantes) → insertarlo en el corpus → el detector debe ponerlo en el top. Medir sensibilidad vs ruido.
-4. **Control negativo:** quipus claramente de otro género (p. ej. sin sumas, calendáricos si existen) deben quedar abajo.
-5. **Análisis de sensibilidad:** quitar una regla a la vez / variar pesos → ¿estabilidad del top 5? (Jaccard del top 5).
-6. **Revisión humana** de los top 10 con la guía de reconstrucción: ¿tiene sentido como reparto laboral?
+| Cuándo (Lima/Bogotá) | Meta |
+| --- | --- |
+| Sáb. 28, antes del checkpoint de 18:00–20:00 | Mostrar la cobertura, una ficha recorrida de extremo a extremo y el estado del primer ranking. |
+| Sáb. 28, después del checkpoint | Fijar resultados, ejecutar el control, revisar las seis fichas y preparar la demo y las láminas. |
+| Dom. 29, antes de 09:15 | Comprobar acceso público del repo, enlace de las slides, documento de uso del corpus, demo y formulario. Añadir el video si el equipo es remoto. |
+| Dom. 29, 10:00 | Inicio oficial de presentaciones. Las bases dan dos duraciones de pitch. Confirmar la duración en el canal del equipo. |
 
----
+- [x] Corpus, ficha moderna y materiales descargados y comprobados.
+- [x] Licencia MIT del proyecto y declaración de IA para la preparación de datos.
+- [x] Ranking de cinco quipus, sexto puesto y cobertura de exclusiones. [Resultados](results/top5.md)
+- [x] Resultado del contraste y análisis de sensibilidad. [Validación](results/validacion.md)
+- [x] Documento de uso del corpus, comando reproducible y declaración de IA del análisis. [Uso del corpus](docs/uso-del-corpus.md)
+- [x] Demo para el jurado. [Abrir demo local](demo/index.html)
+- [ ] Repositorio público, presentación, formulario y video si corresponde.
 
-## 6. Arquitectura
-
-```
-quipu-hackathon/
-├── data/                  # .sqlite locales (gitignored)
-├── src/huaranga/
-│   ├── load.py            # lectura SQLite, árbol de cuerdas por (quipu_id, record_index)
-│   ├── sums.py            # extracción del grafo de relaciones de suma
-│   ├── signature.py       # dimensiones S1–S8
-│   ├── protocol.py        # protocolo Huánuco como árbol consulta (+ escalado)
-│   ├── align.py           # alineamiento consulta ↔ quipu
-│   ├── nulls.py           # modelos nulos, valores p, BH
-│   └── draw.py            # dibujo SVG del quipu (estilo guía oficial)
-├── app/                   # demo Streamlit
-├── notebooks/             # exploración
-├── results/               # ranking.csv, top5.md, fichas/
-├── docs/                  # firma.md, uso-del-corpus.md, validacion.md
-├── tests/                 # KH0002 debe dar 31 cuerdas (14/16/1)
-└── README.md              # reproducción + declaración de uso de IA
-```
-
-**Stack:** Python 3.11, `sqlite3`, `pandas`, `numpy`, `networkx`, `streamlit`, `plotly`/SVG. Todo reproducible con un comando: `python -m huaranga.run --db data/quipus.sqlite`.
-
----
-
-## 7. Equipo (3, multidisciplinario, todos programan)
-
-Cada persona es **dueña** de un módulo y de un criterio del jurado, pero todos programan.
-
-| Persona | Módulos | Criterio del jurado que defiende |
-|---|---|---|
-| **P1 — Modelo** | `protocol.py`, `signature.py`, `docs/firma.md` | Coherencia etnohistórica (25) |
-| **P2 — Motor** | `load.py`, `sums.py`, `align.py`, tests | Solución computacional (25) |
-| **P3 — Validación y demo** | `nulls.py`, `draw.py`, `app/`, `docs/validacion.md` | Validación y transparencia (15) |
-| **Todos** | Top 5, fichas, pitch | Resultados (35) |
-
-**Reglas de trabajo:** ramas por persona → PR a `main`; nada de código antes del kickoff; cada uno debe poder explicar cualquier módulo (bases §9).
-
----
-
-## 8. Cronograma
-
-| Cuándo | Meta | Responsable |
-|---|---|---|
-| **Vie 21:00–23:00** | Repo listo, datos cargados, test KH0002 = 31 cuerdas ✅. Protocolo codificado como árbol. Firma v1 escrita en `docs/firma.md` | Todos |
-| **Vie 22:00** Checkpoint 1 | Validar con mentores la hipótesis de **invariancia de escala** y la firma | P1 |
-| **Sáb 09:20–11:00** | `sums.py` (grafo de sumas) + S1–S6 → primer ranking | P2, P1 |
-| **Sáb 11:00** Checkpoint 2 | Mostrar primer ranking + primeros falsos positivos | Todos |
-| **Sáb 14:00–18:00** | Alineamiento, modelos nulos, control positivo, dibujo SVG, demo | P2, P3 |
-| **Sáb 18:00** Checkpoint 3 | Top 5 provisional con valores p | Todos |
-| **Sáb 20:00–noche** | Fichas top 5, sensibilidad, `uso-del-corpus.md`, slides | Todos |
-| **Dom 08:00–09:00** | README, declaración IA, deploy demo (Streamlit Cloud), **video demo si remoto** | P3 |
-| **Dom 09:15** | 🔒 **CIERRE** — repo público, uso del corpus, slides | — |
-| **Dom 10:00** | Pitch (preparar versión de 3 y de 5 min — las bases se contradicen) | P1 + todos |
-
----
-
-## 9. Entregables (checklist)
-
-- [ ] Repo **público** con licencia MIT (cambiar visibilidad antes de 09:15 del domingo)
-- [ ] README: instalación, reproducción en 1 comando, **declaración de uso de IA** por módulo
-- [ ] Demo desplegada (URL) + respaldo local
-- [ ] `results/top5.md` con fichas de evidencia
-- [ ] `docs/uso-del-corpus.md`: qué quipus, filtros (registros con datos, `no_knots`), muestreo, evidencias
-- [ ] Slides con enlace abierto
-- [ ] Pregunta respondida: nivel 2 principal, 1 y 3 secundarias
-- [ ] Video demo (si alguien es remoto)
-
----
-
-## 10. Guion del pitch (borrador)
-
-1. **Problema (30 s):** buscar números es inútil — el corpus está lleno de coincidencias.
-2. **Idea (60 s):** el quipu de Huánuco es un reparto de **4 huarangas**; buscamos esa *forma* a cualquier escala decimal.
-3. **Demo (90 s):** ranking → ficha del #1 → mapa cuerda ↔ servicio → valor p.
-4. **Prueba (60 s):** control positivo encontrado, nulos, top 5 estable al mover pesos.
-5. **Límites (30 s):** qué no podemos afirmar (datos faltantes, género ≠ contenido idéntico).
-
----
-
-## 11. Riesgos
-
-| Riesgo | Mitigación |
-|---|---|
-| Ningún quipu se parece mucho | Es un resultado válido si está bien validado; reportar los "más cercanos" con honestidad |
-| Explosión combinatoria buscando sumas | Restringir a grupos/segmentos contiguos y relaciones madre-hija; límite de tamaño |
-| Confundir vacío con cero | Usar SQLite (no CSV), tratar `NULL` y `no_knots` explícitamente; test |
-| Sobreajuste al protocolo | Pesos declarados, análisis de sensibilidad, control negativo |
-| Demo cae en el pitch | Respaldo local + capturas + video |
-
----
-
-## 12. Preguntas para los mentores / kickoff
-
-- ¿El "algoritmo constructivo de 10 pasos" está documentado? (precisaría la firma).
-- ¿Qué significan los `okr_level` negativos?
-- ¿Se acepta la hipótesis de equivalencia por escala decimal como "mismo género"?
+Para el pitch, mostrar primero la referencia observada y el número de quipus evaluables. Recorrer una ficha y comparar el quinto y el sexto puesto. Cerrar con la distribución del contraste, la cobertura y los límites de inferencia. [Entregables oficiales](https://hackatonquipu.com/bases#seccion-11) · [Cronograma](https://hackatonquipu.com/bases#seccion-18)
