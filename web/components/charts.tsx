@@ -285,3 +285,68 @@ export function Funnel({ steps }: { steps: { n: number; label: string; hint: str
     </div>
   );
 }
+
+/* ---------------------------------------------------------------- mapa de evidencia (dispersión) */
+export type MapPoint = { key: string; label: string; sub?: string; p1: number; p2: number; size: number; color: string; top?: boolean };
+
+/**
+ * Cada punto es un registro. Eje x: fuerza contra N1 (−log10 p, a la derecha = menos casual).
+ * Eje y: fuerza contra N2 (arriba = más específico del orden de Huánuco). Cuadrante superior derecho = pasa ambos.
+ */
+export function EvidenceMap({ points, onPick, a1 = 0.01, a2 = 0.05, height = 380 }: {
+  points: MapPoint[]; onPick?: (key: string) => void; a1?: number; a2?: number; height?: number;
+}) {
+  const [hover, setHover] = useState<MapPoint | null>(null);
+  const W = 720, H = height, pad = { l: 52, r: 20, t: 20, b: 46 };
+  const xMax = 4.2, yMax = 3;
+  const lx = (p: number) => Math.min(xMax, -Math.log10(Math.max(p, 1e-5)));
+  const sx = (p: number) => pad.l + (lx(p) / xMax) * (W - pad.l - pad.r);
+  const sy = (p: number) => H - pad.b - (Math.min(yMax, -Math.log10(Math.max(p, 1e-5))) / yMax) * (H - pad.t - pad.b);
+  const tx = sx(a1), ty = sy(a2);
+  const sorted = [...points].sort((a, b) => Number(!!a.top) - Number(!!b.top));
+  return (
+    <div className="relative">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Mapa de evidencia: p N1 frente a p N2 por registro">
+        {/* cuadrante ganador */}
+        <rect x={tx} y={pad.t} width={W - pad.r - tx} height={ty - pad.t} fill="var(--ch-exact)" opacity={0.08} rx={8} />
+        <rect x={tx} y={ty} width={W - pad.r - tx} height={H - pad.b - ty} fill="var(--ch-indigo)" opacity={0.06} />
+        {[0, 1, 2, 3, 4].map((v) => (
+          <g key={`x${v}`}>
+            <line x1={pad.l + (v / xMax) * (W - pad.l - pad.r)} x2={pad.l + (v / xMax) * (W - pad.l - pad.r)} y1={pad.t} y2={H - pad.b} stroke="var(--ch-grid)" />
+            <text x={pad.l + (v / xMax) * (W - pad.l - pad.r)} y={H - pad.b + 16} fontSize={10} textAnchor="middle" fill="var(--faint)" className="mono">{v === 0 ? "1" : `1e-${v}`}</text>
+          </g>
+        ))}
+        {[0, 1, 2, 3].map((v) => (
+          <g key={`y${v}`}>
+            <line x1={pad.l} x2={W - pad.r} y1={H - pad.b - (v / yMax) * (H - pad.t - pad.b)} y2={H - pad.b - (v / yMax) * (H - pad.t - pad.b)} stroke="var(--ch-grid)" />
+            <text x={pad.l - 8} y={H - pad.b - (v / yMax) * (H - pad.t - pad.b) + 3} fontSize={10} textAnchor="end" fill="var(--faint)" className="mono">{v === 0 ? "1" : `1e-${v}`}</text>
+          </g>
+        ))}
+        <line x1={tx} x2={tx} y1={pad.t} y2={H - pad.b} stroke="var(--fg)" strokeDasharray="5 5" opacity={0.45} />
+        <line x1={pad.l} x2={W - pad.r} y1={ty} y2={ty} stroke="var(--fg)" strokeDasharray="5 5" opacity={0.45} />
+        <text x={W - pad.r - 8} y={pad.t + 16} fontSize={11.5} textAnchor="end" fill="var(--ch-exact)" fontWeight={700}>Orden de Huánuco · pasa N1 y N2</text>
+        <text x={W - pad.r - 8} y={H - pad.b - 10} fontSize={11.5} textAnchor="end" fill="var(--ch-indigo)" fontWeight={700}>Decimal genérico · solo N1</text>
+        <text x={pad.l + 8} y={H - pad.b - 10} fontSize={11} fill="var(--faint)">Compatible con el azar</text>
+        <text x={tx + 4} y={H - pad.b + 30} fontSize={10} fill="var(--muted)">α N1 = {a1}</text>
+        <text x={pad.l + 4} y={ty - 5} fontSize={10} fill="var(--muted)">α N2 = {a2}</text>
+        <text x={(W + pad.l) / 2} y={H - 4} fontSize={11} textAnchor="middle" fill="var(--muted)">p N1 · valores del quipu barajados (→ menos casual)</text>
+        <text transform={`translate(14 ${(H - pad.b + pad.t) / 2}) rotate(-90)`} fontSize={11} textAnchor="middle" fill="var(--muted)">p N2 · señuelos (↑ más específico)</text>
+        {sorted.map((p) => (
+          <circle key={p.key} cx={+sx(p.p1).toFixed(2)} cy={+sy(p.p2).toFixed(2)} r={+p.size.toFixed(2)} fill={p.color} opacity={p.top ? 0.95 : p.color === "var(--muted)" ? 0.3 : 0.75}
+            stroke={p.top ? "var(--fg)" : "var(--surface)"} strokeWidth={p.top ? 1.5 : 1}
+            style={{ cursor: onPick ? "pointer" : "default", transition: "r .2s" }}
+            onMouseEnter={() => setHover(p)} onMouseLeave={() => setHover(null)} onClick={() => onPick?.(p.key)} />
+        ))}
+        {points.filter((p) => p.top).map((p) => (
+          <text key={`t${p.key}`} x={+(sx(p.p1) + p.size + 4).toFixed(2)} y={+(sy(p.p2) + 4).toFixed(2)} fontSize={11} fill="var(--fg)" fontWeight={600} pointerEvents="none">{p.label}</text>
+        ))}
+      </svg>
+      {hover && (
+        <div className="tip" style={{ left: `${(sx(hover.p1) / W) * 100}%`, top: `${(sy(hover.p2) / H) * 100}%` }}>
+          <strong>{hover.label}</strong> {hover.sub && <span className="text-muted">· {hover.sub}</span>}
+          <div className="mono">p N1 {hover.p1.toFixed(4)} · p N2 {hover.p2.toFixed(4)}</div>
+        </div>
+      )}
+    </div>
+  );
+}

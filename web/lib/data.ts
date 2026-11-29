@@ -30,9 +30,10 @@ export const TIER_LABEL: Record<number, string> = {
   3: "Orden de Huánuco (nominal)",
   4: "Género decimal, orden genérico",
   5: "Indicio",
+  6: "Sin evidencia",
 };
 export const TIER_COLOR: Record<number, string> = {
-  1: "var(--jade)", 2: "var(--jade)", 3: "var(--ocre)", 4: "var(--indigo)", 5: "var(--faint)",
+  1: "var(--ch-exact)", 2: "var(--ch-exact)", 3: "var(--ch-exact)", 4: "var(--ch-indigo)", 5: "var(--ch-approx)", 6: "var(--muted)",
 };
 
 export const REPO = "https://github.com/Seb0401/huaranga";
