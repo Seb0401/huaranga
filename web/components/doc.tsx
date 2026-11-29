@@ -5,10 +5,10 @@ import remarkGfm from "remark-gfm";
 import { REPO } from "@/lib/data";
 
 /** Renderiza un documento del repositorio (copiado en web/content por scripts/sync.py). */
-export function Doc({ file, sourcePath }: { file: string; sourcePath: string }) {
+export function Doc({ file, sourcePath, bare = false }: { file: string; sourcePath: string; bare?: boolean }) {
   const md = fs.readFileSync(path.join(process.cwd(), "content", file), "utf-8");
   return (
-    <article className="panel prose-h p-6 sm:p-8">
+    <article className={bare ? "prose-h" : "panel prose-h p-6 sm:p-8"}>
       <ReactMarkdown remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children }) => {

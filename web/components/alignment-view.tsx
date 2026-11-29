@@ -5,6 +5,7 @@ import type { AlignResult } from "@/lib/api";
 import models from "@/lib/models.json";
 import { AlignmentRibbon, KindLegend } from "./quipu";
 import { BLOCK_COLOR, KIND_COLOR, KIND_LABEL } from "@/lib/colors";
+import { Collapsible } from "./collapsible";
 
 type MC = { service: string; block: string; value: number; color: string };
 const KIND_ICON: Record<string, React.ReactNode> = {
@@ -25,8 +26,8 @@ export function AlignmentView({ a, model }: { a: AlignResult; model: string }) {
         </div>
       </div>
 
-      <div className="panel p-4">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Link2 size={16} className="text-ocre" /> Evidencia cuerda por cuerda <span className="chip">{a.matches.length} emparejamientos</span></div>
+      <Collapsible icon={<Link2 size={16} />} title="Evidencia cuerda por cuerda" badge={<span className="chip">{a.matches.length} emparejamientos</span>}
+        summary={`${a.exact} exactas · ${a.approx} aproximadas · ${a.mismatch} distintas · ${a.missing} sin dato · servicio, valor, escala y color de cada par`}>
         <div className="max-h-[440px] overflow-auto rounded-xl border border-line">
           <table className="table">
             <thead><tr><th>Servicio del modelo</th><th>Modelo</th><th></th><th>Cuerda</th><th>Valor → escalado</th><th>Color</th><th>Resultado</th></tr></thead>
@@ -62,7 +63,7 @@ export function AlignmentView({ a, model }: { a: AlignResult; model: string }) {
             </tbody>
           </table>
         </div>
-      </div>
+      </Collapsible>
     </div>
   );
 }

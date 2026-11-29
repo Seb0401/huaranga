@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Doc } from "@/components/doc";
 import { SectionTitle } from "@/components/ui";
 import { Funnel } from "@/components/charts";
+import { Collapsible } from "@/components/collapsible";
+import { FileText } from "lucide-react";
 import { Database, Fingerprint, Table2, CircleSlash } from "lucide-react";
 import { META, CORPUS } from "@/lib/data";
 
@@ -29,7 +31,10 @@ export default function Corpus() {
         <div className="mt-4 text-sm"><Link className="btn" href="/ranking">Ver los 575 registros evaluados →</Link></div>
       </div>
 
-      <div className="mt-6"><Doc file="uso-del-corpus.md" sourcePath="docs/motor/uso-del-corpus.md" /></div>
+      <div className="mt-6"><Collapsible icon={<FileText size={16} />} title="Documento completo de uso del corpus"
+        summary="Qué datos usamos, cómo filtramos, qué evidencias obtuvimos y los límites de la inferencia (entregable n.º 5)">
+        <Doc bare file="uso-del-corpus.md" sourcePath="docs/motor/uso-del-corpus.md" />
+      </Collapsible></div>
     </div>
   );
 }

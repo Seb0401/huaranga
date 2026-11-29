@@ -4,7 +4,8 @@ import { useState } from "react";
 import models from "@/lib/models.json";
 import { HeroQuipu } from "@/components/hero-quipu";
 import { SectionTitle } from "@/components/ui";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ListTree, Rows3, Tags, TriangleAlert } from "lucide-react";
+import { Collapsible } from "@/components/collapsible";
 import { BLOCK_COLOR } from "@/lib/colors";
 import type { ModelInfo } from "@/lib/api";
 
@@ -46,17 +47,12 @@ export default function Modelo() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="panel p-5">
           <h3 className="display text-lg font-semibold">Bloques</h3>
           <table className="table mt-3"><thead><tr><th>Bloque</th><th>Cuerdas</th><th>Suma</th></tr></thead>
             <tbody>{blocks.map((b, i) => <tr key={i}><td><span className="inline-block h-2 w-3 rounded mr-2" style={{ background: BLOCK_COLOR[b.block] }} />{m.block_titles[b.block]}</td><td className="mono">{b.n}</td><td className="mono">{b.sum}</td></tr>)}
               <tr><td className="font-semibold">Total dibujado</td><td className="mono">{m.cords.length}</td><td className="mono font-semibold">{m.total}</td></tr></tbody></table>
-        </div>
-        <div className="panel p-5">
-          <h3 className="display text-lg font-semibold">Categorías</h3>
-          <table className="table mt-3"><thead><tr><th>Categoría</th><th>Cuerdas</th><th>Suma</th></tr></thead>
-            <tbody>{cats.map((c, i) => <tr key={i}><td>{c.cat}</td><td className="mono">{c.n}</td><td className="mono">{c.sum}</td></tr>)}</tbody></table>
         </div>
         <div className="panel p-5">
           <h3 className="display text-lg font-semibold">Firma que busca el motor</h3>
@@ -67,13 +63,17 @@ export default function Modelo() {
             <li><strong className="text-fg">Límites de grupo</strong> que coinciden con los bloques del modelo.</li>
             <li><strong className="text-fg">Vacío ≠ cero:</strong> una cuerda sin nudos nunca suma ni resta.</li>
           </ul>
-          {m.notes.map((n) => <p key={n} className="mt-3 rounded-lg p-2 text-xs" style={{ background: "var(--inset)", color: "var(--warn)" }}>⚠ {n}</p>)}
+          {m.notes.map((n) => <p key={n} className="mt-3 flex items-start gap-2 rounded-lg p-2 text-xs" style={{ background: "var(--inset)", color: "var(--warn)" }}><TriangleAlert size={13} className="mt-0.5 shrink-0" />{n}</p>)}
         </div>
       </div>
 
-      <div className="panel mt-6 p-5">
-        <h3 className="display text-lg font-semibold">Las 23 cuerdas</h3>
-        <div className="mt-3 max-h-[480px] overflow-auto">
+      <div className="mt-6 space-y-4">
+        <Collapsible icon={<Tags size={16} />} title="Categorías de servicio" summary={`${cats.length} categorías: quién servía y cuántos tributarios sumaba cada grupo`}>
+          <table className="table mt-3"><thead><tr><th>Categoría</th><th>Cuerdas</th><th>Suma</th></tr></thead>
+            <tbody>{cats.map((c, i) => <tr key={i}><td>{c.cat}</td><td className="mono">{c.n}</td><td className="mono">{c.sum}</td></tr>)}</tbody></table>
+        </Collapsible>
+        <Collapsible icon={<Rows3 size={16} />} title={`Las ${m.cords.length} cuerdas, una por una`} summary="Servicio, categoría, bloque, valor, color y subsidiarias de cada colgante">
+          <div className="mt-3 max-h-[480px] overflow-auto">
           <table className="table"><thead><tr><th>#</th><th>Servicio</th><th>Categoría</th><th>Bloque</th><th>Valor</th><th>Color</th><th>Subsidiarias</th></tr></thead>
             <tbody>{m.cords.map((c, i) => (
               <tr key={i}><td className="mono text-faint">{i + 1}</td><td>{c.service}</td><td className="text-muted">{c.category}</td>
@@ -81,6 +81,7 @@ export default function Modelo() {
                 <td className="text-xs text-muted">{c.subsidiaries.map((s) => `${s.service} (${s.value})`).join(", ") || "—"}</td></tr>
             ))}</tbody></table>
         </div>
+        </Collapsible>
       </div>
     </div>
   );

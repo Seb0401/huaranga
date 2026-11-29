@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Doc } from "@/components/doc";
 import { SectionTitle, Stat } from "@/components/ui";
+import { Collapsible } from "@/components/collapsible";
+import { FileText, GitCompare } from "lucide-react";
 import { CheckCircle2, Gauge, Shuffle, ShieldCheck } from "lucide-react";
 
 export default function Validacion() {
@@ -17,9 +19,15 @@ export default function Validacion() {
         <Stat icon={<Gauge size={15} />} label="Falsos positivos N2" value="3,3 %" hint="conservador; 0 % en registros sin señal" tone="var(--ch-indigo)" />
         <Stat icon={<Shuffle size={15} />} label="Estabilidad del top 5" value="7 / 7" hint="variantes de pesos con Jaccard = 1" tone="var(--fg)" />
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Doc file="validacion.md" sourcePath="results/motor/huanuco_canonico/validacion.md" />
-        <Doc file="contraste_n2.md" sourcePath="results/motor/huanuco_canonico/contraste_n2.md" />
+      <div className="space-y-4">
+        <Collapsible defaultOpen icon={<FileText size={16} />} title="Informe de validación del motor"
+          summary="Controles positivos sintéticos, calibración del modelo nulo con registros barajados y sensibilidad del top 5 a 7 variantes de pesos">
+          <Doc bare file="validacion.md" sourcePath="results/motor/huanuco_canonico/validacion.md" />
+        </Collapsible>
+        <Collapsible icon={<GitCompare size={16} />} title="Contraste N1/N2 de los top 5 de cada método"
+          summary="Los candidatos de la firma del plan y de Genome Engine sometidos a las mismas dos pruebas del motor">
+          <Doc bare file="contraste_n2.md" sourcePath="results/motor/huanuco_canonico/contraste_n2.md" />
+        </Collapsible>
       </div>
     </div>
   );

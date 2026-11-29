@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { EVALUATED, ROWS, STATS, TIER_COLOR, TIER_LABEL, META } from "@/lib/data";
 import { SectionTitle, Stat } from "@/components/ui";
 import { Donut } from "@/components/charts";
+import { Collapsible } from "@/components/collapsible";
+import { HelpCircle } from "lucide-react";
 import { Activity, Binary, BarChart3, Filter, Layers, ListOrdered, MapPin, Search, Target } from "lucide-react";
 
 function PDot({ p, alpha }: { p: number | null; alpha: number }) {
@@ -90,7 +92,23 @@ export default function Ranking() {
         </div>
       </div>
 
-      <div className="panel mt-6 p-4">
+      <Collapsible className="mt-4" icon={<HelpCircle size={16} />} title="¿Cómo leer los niveles de evidencia y las columnas?" summary="Qué significa cada nivel, N1, N2, q (Benjamini-Hochberg) y el puntaje normalizado">
+        <div className="grid gap-4 text-sm md:grid-cols-2">
+          <ul className="space-y-2">
+            {[1, 2, 3, 4, 5].map((t) => (
+              <li key={t} className="flex items-start gap-2"><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: TIER_COLOR[t] }} /><span><strong>Nivel {t}</strong> · {TIER_LABEL[t]}</span></li>
+            ))}
+          </ul>
+          <dl className="space-y-2 text-muted">
+            <div><dt className="inline font-semibold text-fg">p N1</dt> <dd className="inline">· probabilidad de un puntaje igual o mayor barajando los valores del propio quipu.</dd></div>
+            <div><dt className="inline font-semibold text-fg">p N2</dt> <dd className="inline">· igual, pero barajando el orden de las rachas del modelo (señuelos): mide si el orden de Huánuco es específico.</dd></div>
+            <div><dt className="inline font-semibold text-fg">q N1</dt> <dd className="inline">· p corregido por comparaciones múltiples (Benjamini-Hochberg) sobre los 575 registros.</dd></div>
+            <div><dt className="inline font-semibold text-fg">Puntaje</dt> <dd className="inline">· puntaje del alineamiento dividido por el del modelo contra sí mismo (1,0 = copia completa).</dd></div>
+          </dl>
+        </div>
+      </Collapsible>
+
+      <div className="panel mt-4 p-4">
         <div className="grid gap-3 md:grid-cols-[2fr_1.4fr_1fr_auto]">
           <div className="relative"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" /><input className="input !pl-9" placeholder="Buscar por QU, KH, alias (UR144…), procedencia o museo" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <select className="input" value={tier} onChange={(e) => setTier(parseInt(e.target.value))}>
