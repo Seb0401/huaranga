@@ -38,7 +38,7 @@ export default function Home() {
       {/* HERO */}
       <section className="grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <div className="kicker rise flex items-center gap-2"><Sparkles size={14} /> Hackatón Global del Quipu 2026 · Nivel 2 principal · niveles 1 y 3</div>
+          <div className="kicker rise flex items-center gap-2"><Sparkles size={14} /> Equipo Void · Hackatón Global del Quipu 2026 · Pregunta principal: nivel 2 · secundarias: 1 y 3</div>
           <h1 className="display rise rise-1 mt-4 text-4xl font-semibold leading-[1.05] sm:text-[3.4rem]">
             ¿Qué quipus del corpus <span style={{ background: "linear-gradient(90deg,var(--cochinilla),var(--ocre))", WebkitBackgroundClip: "text", color: "transparent" }}>registran como Huánuco</span>?
           </h1>
