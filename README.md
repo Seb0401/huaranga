@@ -120,6 +120,12 @@ los resultados de la firma del plan. La demo usa `results/demo-data.js` y
 `results/genome-demo-data.js`. Las regeneraciones deben revisarse antes de
 preparar un commit, ya que esas rutas contienen archivos versionados.
 
+## Presentación
+
+[presentacion/index.html](presentacion/index.html): abrir en el navegador (← → navegar · N notas del orador · F pantalla completa).
+Versión PDF: [presentacion/huaranga-pitch.pdf](presentacion/huaranga-pitch.pdf). Diez láminas para 5 minutos; las notas
+indican qué saltar en la versión de 3 minutos.
+
 ## Documentación
 
 - [Resultados y uso del corpus en Genome Engine](docs/genome/uso-del-corpus.md)
