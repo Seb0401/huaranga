@@ -2,7 +2,7 @@
 
     streamlit run app/app.py
 
-Requiere data/quipus.sqlite y, para el ranking, haber corrido `python -m huaranga.run`.
+Requiere data/quipus.sqlite y, para el ranking, haber corrido `python -m huaranga.motor.run`.
 """
 
 from __future__ import annotations
@@ -20,13 +20,13 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from huaranga.align import Weights, align, record_seq  # noqa: E402
-from huaranga.draw import record_svg, window_for  # noqa: E402
-from huaranga.load import ensure_db, load_records  # noqa: E402
-from huaranga.nulls import decoy_scores, empirical_p, null_scores  # noqa: E402
-from huaranga.protocol import MODELS, get_model  # noqa: E402
-from huaranga.run import _sha256  # noqa: E402
-from huaranga.sums import find_sum_relations, sum_depth  # noqa: E402
+from huaranga.motor.align import Weights, align, record_seq  # noqa: E402
+from huaranga.motor.draw import record_svg, window_for  # noqa: E402
+from huaranga.motor.load import ensure_db, load_records  # noqa: E402
+from huaranga.motor.nulls import decoy_scores, empirical_p, null_scores  # noqa: E402
+from huaranga.motor.protocol import MODELS, get_model  # noqa: E402
+from huaranga.motor.run import _sha256  # noqa: E402
+from huaranga.motor.sums import find_sum_relations, sum_depth  # noqa: E402
 
 st.set_page_config(page_title="Huaranga · Quipu de Huánuco", page_icon="🪢", layout="wide")
 
@@ -43,11 +43,11 @@ def records():
 
 @st.cache_data
 def ranking(model_name: str):
-    p = ROOT / "results" / model_name / "ranking.csv"
+    p = ROOT / "results" / "motor" / model_name / "ranking.csv"
     if not p.exists():
         return None, {}, {}
-    det = ROOT / "results" / model_name / "alignments.json"
-    meta = ROOT / "results" / model_name / "meta.json"
+    det = ROOT / "results" / "motor" / model_name / "alignments.json"
+    meta = ROOT / "results" / "motor" / model_name / "meta.json"
     return (pd.read_csv(p), json.loads(det.read_text(encoding="utf-8")) if det.exists() else {},
             json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else {})
 
@@ -72,7 +72,7 @@ if meta:
     else:
         st.sidebar.warning("La base cargada no coincide con la usada para los resultados "
                            f"(esperado {meta.get('db_sha256', '')[:12]}…, cargado {db_sha[:12]}…). "
-                           "Vuelva a correr `python -m huaranga.run`.")
+                           "Vuelva a correr `python -m huaranga.motor.run`.")
 st.sidebar.markdown("[Código](https://github.com/Seb0401/huaranga) · "
                     "[Datos: Open Quipu](https://github.com/open-quipu/quipus)")
 
@@ -83,7 +83,7 @@ tab_rank, tab_ficha, tab_modelo, tab_pesos, tab_val = st.tabs(
 with tab_rank:
     st.header("¿Qué quipus reproducen el género de Huánuco?")
     if df is None:
-        st.warning("No hay resultados. Corre `python -m huaranga.run` primero.")
+        st.warning("No hay resultados. Corre `python -m huaranga.motor.run` primero.")
     else:
         ev = df[df.evaluated.astype(bool)]
         c1, c2, c3, c4 = st.columns(4)
@@ -224,9 +224,9 @@ with tab_pesos:
 
 # ------------------------------------------------------------------ Validación
 with tab_val:
-    p = ROOT / "results" / model_name / "validacion.md"
+    p = ROOT / "results" / "motor" / model_name / "validacion.md"
     if p.exists():
         st.markdown(p.read_text(encoding="utf-8"))
     else:
-        st.info("Corre `python -m huaranga.validate` para generar controles positivos, "
+        st.info("Corre `python -m huaranga.motor.validate` para generar controles positivos, "
                 "calibración y sensibilidad.")

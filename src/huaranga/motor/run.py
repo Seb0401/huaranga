@@ -1,7 +1,7 @@
 """Pipeline completo: alinear el modelo con cada registro, modelo nulo, ranking y top 5.
 
 Uso:
-    python -m huaranga.run --db data/quipus.sqlite --perms 199 --refine 999
+    python -m huaranga.motor.run --db data/quipus.sqlite --perms 199 --refine 999
 """
 
 from __future__ import annotations
@@ -220,7 +220,7 @@ def main(argv=None) -> None:
     ap.add_argument("--refine", type=int, default=9999)
     ap.add_argument("--refine-top", type=int, default=30)
     ap.add_argument("--seed", type=int, default=2026)
-    ap.add_argument("--out", default="results")
+    ap.add_argument("--out", default="results/motor")
     args = ap.parse_args(argv)
 
     db = find_db(args.db) if args.db else ensure_db()

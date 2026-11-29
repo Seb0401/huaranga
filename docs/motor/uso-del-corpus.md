@@ -1,7 +1,7 @@
 # Uso del corpus
 
-Entregable obligatorio n.º 5 (bases §11). Cifras generadas por `python -m huaranga.run`
-y `python -m huaranga.validate` (semillas 2026 y 7); se regeneran de forma determinista.
+Entregable obligatorio n.º 5 (bases §11). Cifras generadas por `python -m huaranga.motor.run`
+y `python -m huaranga.motor.validate` (semillas 2026 y 7); se regeneran de forma determinista.
 
 ## Qué datos usamos
 

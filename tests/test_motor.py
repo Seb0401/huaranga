@@ -3,11 +3,11 @@
 import numpy as np
 import pytest
 
-from huaranga.align import Weights, align, record_seq
-from huaranga.load import find_db, get_record, load_records
-from huaranga.nulls import benjamini_hochberg, empirical_p, null_scores
-from huaranga.protocol import HUANUCO_CANONICO as M
-from huaranga.sums import find_sum_relations, sum_depth
+from huaranga.motor.align import Weights, align, record_seq
+from huaranga.motor.load import find_db, get_record, load_records
+from huaranga.motor.nulls import benjamini_hochberg, empirical_p, null_scores
+from huaranga.motor.protocol import HUANUCO_CANONICO as M
+from huaranga.motor.sums import find_sum_relations, sum_depth
 
 
 @pytest.fixture(scope="module")
@@ -59,7 +59,7 @@ def test_sumas_kh0002(records):
 
 
 def test_sum_depth_encadenado():
-    from huaranga.load import Cord, Record
+    from huaranga.motor.load import Cord, Record
     mk = lambda cid, lvl, o, v, parent=None: Cord(cid, lvl, o, v, "available", "W", "complete",
                                                    parent, None, 1, 0.0)
     cords = [mk("a", 1, 1, 30), mk("b", 2, 1, 20, "a"), mk("c", 2, 2, 10, "a"),
@@ -117,7 +117,7 @@ def test_bh():
 # --- modelo señuelo (N2) -----------------------------------------------------------
 
 def test_senuelos_conservan_valores_y_pares():
-    from huaranga.nulls import decoy_models
+    from huaranga.motor.nulls import decoy_models
     D = decoy_models(M.values, 200, np.random.default_rng(0))
     assert all(sorted(row) == sorted(M.values) for row in D)
     # 400·400, 150·150, 200·200, 500·500 y la racha de 40 se mueven juntas
@@ -127,7 +127,7 @@ def test_senuelos_conservan_valores_y_pares():
 
 
 def test_senuelo_detecta_el_modelo_real():
-    from huaranga.nulls import decoy_scores
+    from huaranga.motor.nulls import decoy_scores
     rng = np.random.default_rng(3)
     syn = M.to_record(scale=10, rng=rng, noise=0.2)
     a = align(M, syn)

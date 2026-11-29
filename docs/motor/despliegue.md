@@ -33,7 +33,7 @@ y la app quedará **privada** (solo invitados). Para el jurado hay dos opciones:
 ## Actualizar resultados
 
 ```bash
-python -m huaranga.run && python -m huaranga.validate
+python -m huaranga.motor.run && python -m huaranga.motor.validate
 git add results && git commit -m "Actualizar resultados" && git push
 ```
 Streamlit Cloud redepliega solo con cada push a la rama configurada.

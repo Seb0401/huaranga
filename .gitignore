@@ -17,3 +17,6 @@ venv/
 .env
 *.egg-info/
 .pytest_cache/
+
+# Política del equipo: no versionar artefactos que reconstruyan fichas
+results/motor/**/alignments.json

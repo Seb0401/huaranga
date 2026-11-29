@@ -6,7 +6,7 @@
    p ≤ 0.05 debe rondar 5 % (si no, el modelo nulo está mal calibrado).
 3. Sensibilidad: variar cada peso y medir la estabilidad del top 5 (Jaccard).
 
-Requiere haber corrido `python -m huaranga.run` antes (usa results/<modelo>/ranking.csv).
+Requiere haber corrido `python -m huaranga.motor.run` antes (usa results/<modelo>/ranking.csv).
 """
 
 from __future__ import annotations
@@ -130,7 +130,7 @@ def main(argv=None) -> None:
     ap.add_argument("--perms", type=int, default=999)
     ap.add_argument("--calib", type=int, default=60)
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--out", default="results")
+    ap.add_argument("--out", default="results/motor")
     args = ap.parse_args(argv)
 
     rng = np.random.default_rng(args.seed)
