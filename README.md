@@ -102,7 +102,9 @@ sobreviven a BH en N1 **fallan en N2**: se parecen a un registro decimal genéri
 de Huánuco. Cinco pasan ambos a nivel nominal: UR144 (Pisco), AS138 (Ica), UR232 (Huacho),
 UR229 (Ica) y UR280 (Incahuasi). Ninguno sobrevive a BH con ambos nulos a la vez.
 
-- [Top 5](results/motor/huanuco_canonico/top5.md) · [Validación](results/motor/huanuco_canonico/validacion.md)
+- [Top 5](results/motor/huanuco_canonico/top5.md) · [Validación](results/motor/huanuco_canonico/validacion.md) ·
+  [Contraste N1/N2 de los top 5 de cada método](results/motor/huanuco_canonico/contraste_n2.md)
+  (`python -m huaranga.motor.crosscheck`)
 - [Firma formalizada](docs/motor/firma.md) · [Uso del corpus](docs/motor/uso-del-corpus.md)
 
 ## Regenerar los datos de la demo conjunta
