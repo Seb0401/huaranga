@@ -148,9 +148,7 @@ preparar un commit, ya que esas rutas contienen archivos versionados.
 
 ## Presentación
 
-[presentacion/index.html](presentacion/index.html): abrir en el navegador (← → navegar · N notas del orador · F pantalla completa).
-Versión PDF: [presentacion/huaranga-pitch.pdf](presentacion/huaranga-pitch.pdf). Diez láminas para 5 minutos; las notas
-indican qué saltar en la versión de 3 minutos.
+[presentacion/pitch-v2/index.html](presentacion/pitch-v2/index.html): abrir en Chrome o Edge (← → navegar · N notas del expositor · F pantalla completa). Once láminas para unos 5 minutos; detalles en [presentacion/pitch-v2/README.md](presentacion/pitch-v2/README.md).
 
 ## Documentación
 
