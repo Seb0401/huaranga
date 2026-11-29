@@ -1,0 +1,24 @@
+{
+  "generated": "2026-11-28T23:37:39+00:00",
+  "db": "data/quipus.sqlite",
+  "db_sha256": "68e521b04b7e2b97e17e0615b3e3f497d7a3ba9e4dbf9a83e755535ba4128404",
+  "model": "huanuco_canonico",
+  "weights": {
+    "exact": 3.0,
+    "approx": 1.0,
+    "mismatch": -1.0,
+    "tol": 0.25,
+    "pair": 2.0,
+    "pair_miss": -0.5,
+    "color": 0.5,
+    "boundary": 1.0,
+    "boundary_miss": -0.5,
+    "skip": 2.0
+  },
+  "perms": 199,
+  "refine": 9999,
+  "refine_top": 30,
+  "seed": 2026,
+  "min_pendants": 4,
+  "alpha": 0.05
+}

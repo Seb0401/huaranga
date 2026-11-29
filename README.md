@@ -79,6 +79,32 @@ códigos de color originales de las cuerdas citadas se guardan en el archivo loc
 - [Validación y análisis de sensibilidad](results/validacion.md)
 - [Uso del corpus con la firma del plan](docs/uso-del-corpus.md)
 
+## Motor de alineamiento multi-escala con dos modelos nulos (`huaranga.motor`)
+
+Usa el quipu canónico de Huánuco (23 colgantes, 3 bloques) como **consulta** y lo alinea
+(Smith-Waterman local) con cada registro a escalas decimales: huaranga 1:1, pachaca 1/10,
+chunka 1/100 y ×10. Así puede reconocer el mismo reparto registrado para otra unidad
+administrativa. Cada hallazgo se contrasta con dos modelos nulos:
+
+- **N1**: barajar los valores del propio quipu. Pregunta si su orden es casual (género decimal amplio).
+- **N2**: modelos señuelo, con las rachas del modelo reordenadas. Pregunta si el orden *de Huánuco* encaja
+  mejor que otros órdenes (protocolo específico).
+
+```sh
+python -m pip install -e ".[dev,motor]"
+python -m huaranga.motor.run        # ~9 min → results/motor/huanuco_canonico/
+python -m huaranga.motor.validate   # controles positivos, calibración, sensibilidad
+streamlit run app/app.py            # demo interactiva (despliegue: docs/motor/despliegue.md)
+```
+
+Resultado: de 575 registros, 24 tienen p N1 ≤ 0.01 (≈6 esperados por azar). Los 3 que
+sobreviven a BH en N1 **fallan en N2**: se parecen a un registro decimal genérico, no al orden
+de Huánuco. Cinco pasan ambos a nivel nominal: UR144 (Pisco), AS138 (Ica), UR232 (Huacho),
+UR229 (Ica) y UR280 (Incahuasi). Ninguno sobrevive a BH con ambos nulos a la vez.
+
+- [Top 5](results/motor/huanuco_canonico/top5.md) · [Validación](results/motor/huanuco_canonico/validacion.md)
+- [Firma formalizada](docs/motor/firma.md) · [Uso del corpus](docs/motor/uso-del-corpus.md)
+
 ## Regenerar los datos de la demo conjunta
 
 Una vez reproducidos los dos análisis con los comandos anteriores, ejecuta:
@@ -105,7 +131,7 @@ preparar un commit, ya que esas rutas contienen archivos versionados.
 
 | Herramienta | Uso |
 |---|---|
-| Claude Code | Planificación inicial (`plan.md`), exploración de esquema |
+| Claude Code | Planificación inicial (`plan.md`) y exploración de esquema. Motor `huaranga.motor` (alineamiento multi-escala, modelos nulos N1/N2, validación, SVG), demo Streamlit `app/`, tests `tests/test_motor.py` y documentos `docs/motor/`. |
 | OpenAI Codex | Investigación, documentación y scripts de descarga y verificación. Revisión del plan, ranking, permutaciones, fichas y demo conjunta para el jurado. Implementación y pruebas de los tres motores, diseño de controles, representaciones intermedias, SVG y visores locales. Auditoría y reproducción de resultados. |
 
 ## Licencia
